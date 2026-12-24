@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, redirect, Scripts } from "@tanstack/react
 import { AppProviders } from "@/components/providers";
 import { AppShell } from "@/components/app-shell";
 import { THEME_BOOT_SCRIPT } from "@/lib/settings-store";
+import { fetchAccessState } from "@/lib/anime/functions";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "mlsMOVIES";
@@ -11,8 +12,8 @@ export const Route = createRootRoute({
     if (location.pathname === "/access" || location.pathname.startsWith("/api/")) return;
     let authenticated = false;
     if (typeof window === "undefined") {
-      const { hasServerFnAccess } = await import("@/lib/access.server");
-      authenticated = hasServerFnAccess();
+      const state = await fetchAccessState();
+      authenticated = state.authenticated;
     } else {
       const res = await fetch("/api/access");
       authenticated = Boolean((await res.json() as { authenticated?: boolean }).authenticated);
