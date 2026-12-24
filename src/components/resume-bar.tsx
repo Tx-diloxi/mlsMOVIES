@@ -1,0 +1,49 @@
+import { ProgressBar } from "@/components/ui/progress-bar";
+import { imageUrl } from "@/lib/image-url";
+import { useMemo } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Play } from "lucide-react";
+import { useLibraryStore } from "@/lib/anime/library-store";
+import { resumeItems, resumeTarget } from "@/lib/anime/resume";
+import { useHydrated } from "@/lib/use-hydrated";
+
+/**
+ * Barre flottante façon lecteur d'Apple Musique : le dernier épisode commencé, sa progression
+ * et un bouton pour reprendre. Masquée sur la lecture, sur l'accueil (qui a sa propre carte) et tant qu'il n'y a rien à reprendre.
+ */
+export function ResumeBar() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const progress = useLibraryStore((s) => s.progress);
+  const hydrated = useHydrated();
+  const reading = useLibraryStore((s) => s.reading);
+  const last = useMemo(() => resumeItems(progress, reading)[0], [progress, reading]);
+  const visible = hydrated && Boolean(last) && pathname !== "/watch" && pathname !== "/";
+
+  if (!visible || !last) return null;
+
+  return (
+    <Link
+      {...resumeTarget(last)}
+      data-chrome
+      className="surface fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-[560px] items-center gap-3 overflow-hidden rounded-full p-2 transition-transform duration-[var(--motion-quick)] active:scale-[0.98] max-md:hidden md:bottom-28"
+    >
+      <img
+        src={imageUrl(last.image)}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="size-11 shrink-0 rounded-full bg-elevated object-cover"
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] font-medium">{last.title}</span>
+        <span className="block truncate text-[14px] text-muted">{last.meta}</span>
+      </span>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-fg text-bg">
+        <Play className="ml-0.5 size-5 fill-current" />
+      </span>
+      <ProgressBar
+        ratio={last.ratio}
+        className="absolute inset-x-6 bottom-1 h-[3px] rounded-full bg-fill"
+      />
+    </Link>
+  );
+}

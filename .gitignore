@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+.output/
+.vercel/
+.nitro/
+dist/
+.tanstack/
+.cache/
+.claude/commands.log
+qa/screens/
+.taste-skill/
