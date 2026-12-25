@@ -658,3 +658,36 @@ body {
     transition: none;
   }
 }
+
+/* ─────────── Police des titres personnalisable (réglages → Apparence) ─────────── */
+:root[data-title-font="inter"] {
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+:root[data-title-font="outfit"] {
+  --font-display: "Outfit", "Inter", system-ui, sans-serif;
+}
+:root[data-title-font="serif"] {
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+}
+:root[data-title-font="mono"] {
+  --font-display: "Space Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+:root[data-title-font="custom"] {
+  --font-display: "mlsCustomTitle", "Anybody", "Inter", system-ui, sans-serif;
+}
+/* Anybody est condensée via font-stretch : les autres polices gardent leurs proportions. */
+:root:not([data-title-font="anybody"]) h1,
+:root:not([data-title-font="anybody"]) .display-title,
+:root:not([data-title-font="anybody"]) .section-title,
+:root:not([data-title-font="anybody"]) .wordmark {
+  font-stretch: normal;
+}
+:root[data-title-font="serif"] .display-title,
+:root[data-title-font="serif"] .section-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+:root[data-title-font="mono"] .display-title {
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  letter-spacing: -0.04em;
+}

@@ -2,9 +2,35 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 export type Theme = "system" | "dark" | "light";
+export type TitleFont = "anybody" | "inter" | "outfit" | "serif" | "mono" | "custom";
+
+export const TITLE_FONTS: { value: TitleFont; label: string }[] = [
+  { value: "anybody", label: "Anybody (affiche condensée)" },
+  { value: "inter", label: "Inter (moderne)" },
+  { value: "outfit", label: "Outfit (arrondie)" },
+  { value: "serif", label: "Playfair (éditoriale)" },
+  { value: "mono", label: "Space Mono (machine à écrire)" },
+  { value: "custom", label: "Personnalisée (URL)" },
+];
+
+/** Seules les URLs HTTPS de fichiers de police sont acceptées pour la police personnalisée. */
+export function isValidFontUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw.trim());
+    return u.protocol === "https:" && /\.(woff2?|ttf|otf)(?:\?.*)?$/i.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
 
 type SettingsState = {
   theme: Theme;
+  /** Police des titres (h1, h2, une, titres de section, logo). */
+  titleFont: TitleFont;
+  /** URL d'un fichier .woff2/.woff/.ttf/.otf quand titleFont === "custom". */
+  customFontUrl: string;
+  setTitleFont: (font: TitleFont) => void;
+  setCustomFontUrl: (url: string) => void;
   /** Fait défiler automatiquement les cartes « À découvrir ». */
   heroAutoplay: boolean;
   /** Saute le générique tout seul au début d'une vidéo directe (les lecteurs intégrés ne le permettent pas). */
@@ -38,12 +64,16 @@ type SettingsState = {
 /** Durée d'un générique : le bouton avance d'autant. */
 export const INTRO_SECONDS = 85;
 
-export const SETTINGS_KEY = "mlsanime.settings.v1";
+export const SETTINGS_KEY = "mlsmovies.settings.v1";
 
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
       theme: "system",
+      titleFont: "anybody",
+      customFontUrl: "",
+      setTitleFont: (titleFont) => set({ titleFont }),
+      setCustomFontUrl: (customFontUrl) => set({ customFontUrl }),
       heroAutoplay: true,
       autoSkipIntro: false,
       scanMode: "scroll",
@@ -78,4 +108,4 @@ export function resolveTheme(theme: Theme): "dark" | "light" {
  * Appliqué avant le premier rendu (script dans <head>) pour éviter un flash au mauvais thème.
  * Doit rester autonome : il est sérialisé tel quel dans la page.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var t="system";var raw=localStorage.getItem(${JSON.stringify(SETTINGS_KEY)});if(raw){var s=JSON.parse(raw);if(s&&s.state&&s.state.theme)t=s.state.theme}var d=t==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;document.documentElement.dataset.theme=d;document.documentElement.style.colorScheme=d}catch(e){}})()`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var t="system",f="anybody";var raw=localStorage.getItem(${JSON.stringify(SETTINGS_KEY)});if(raw){var s=JSON.parse(raw);if(s&&s.state){if(s.state.theme)t=s.state.theme;if(s.state.titleFont)f=s.state.titleFont}}var d=t==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;document.documentElement.dataset.theme=d;document.documentElement.dataset.titleFont=f;document.documentElement.style.colorScheme=d}catch(e){}})()`;

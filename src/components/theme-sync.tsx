@@ -1,11 +1,14 @@
 import { useEffect } from "react";
-import { resolveTheme, useSettingsStore } from "@/lib/settings-store";
+import { isValidFontUrl, resolveTheme, useSettingsStore } from "@/lib/settings-store";
 
 const THEME_COLORS = { dark: "#0e0e0f", light: "#f5f4f2" } as const;
+const CUSTOM_STYLE_ID = "mlsmovies-custom-title-font";
 
-/** Applique le thème choisi, suit l'appareil en mode « Auto » et met à jour la couleur de la barre du système. */
+/** Applique le thème, la police des titres et suit l'appareil en mode « Auto ». */
 export function ThemeSync() {
   const theme = useSettingsStore((s) => s.theme);
+  const titleFont = useSettingsStore((s) => s.titleFont);
+  const customFontUrl = useSettingsStore((s) => s.customFontUrl);
 
   useEffect(() => {
     const apply = () => {
@@ -22,6 +25,21 @@ export function ThemeSync() {
     query.addEventListener("change", apply);
     return () => query.removeEventListener("change", apply);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.titleFont = titleFont;
+    let style = document.getElementById(CUSTOM_STYLE_ID) as HTMLStyleElement | null;
+    const url = titleFont === "custom" && isValidFontUrl(customFontUrl) ? customFontUrl.trim() : "";
+    if (url) {
+      style ??= document.createElement("style");
+      style.id = CUSTOM_STYLE_ID;
+      // URL validée : https + extension de police uniquement.
+      style.textContent = `@font-face{font-family:"mlsCustomTitle";src:url("${url}");font-display:swap}`;
+      document.head.appendChild(style);
+    } else {
+      style?.remove();
+    }
+  }, [titleFont, customFontUrl]);
 
   return null;
 }

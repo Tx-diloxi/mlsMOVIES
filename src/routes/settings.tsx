@@ -4,7 +4,7 @@ import { Download, FileUp, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
 import { buildBackup, parseBackup } from "@/lib/anime/backup";
-import { useSettingsStore, type Theme } from "@/lib/settings-store";
+import { isValidFontUrl, TITLE_FONTS, useSettingsStore, type Theme, type TitleFont } from "@/lib/settings-store";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn, plural } from "@/lib/utils";
 import { Segmented } from "@/components/ui/segmented";
@@ -285,6 +285,10 @@ function SettingsPage() {
   const hydrated = useHydrated();
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
+  const titleFont = useSettingsStore((s) => s.titleFont);
+  const setTitleFont = useSettingsStore((s) => s.setTitleFont);
+  const customFontUrl = useSettingsStore((s) => s.customFontUrl);
+  const setCustomFontUrl = useSettingsStore((s) => s.setCustomFontUrl);
   const heroAutoplay = useSettingsStore((s) => s.heroAutoplay);
   const setHeroAutoplay = useSettingsStore((s) => s.setHeroAutoplay);
   const autoSkipIntro = useSettingsStore((s) => s.autoSkipIntro);
@@ -309,6 +313,40 @@ function SettingsPage() {
       <Group title="Apparence">
         <Row label="Thème" hint="Auto suit le réglage de ton appareil.">
           <Segmented label="Thème" value={theme} options={THEMES} onChange={setTheme} />
+        </Row>
+        <Row label="Police des titres" hint="Appliquée aux titres de pages, sections, affiches et au logo.">
+          <div className="w-full max-w-xs space-y-2">
+            <select
+              aria-label="Police des titres"
+              value={titleFont}
+              onChange={(event) => setTitleFont(event.target.value as TitleFont)}
+              className="h-11 w-full rounded-full bg-fill px-4 text-[14px] font-medium text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+            >
+              {TITLE_FONTS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            {titleFont === "custom" ? (
+              <input
+                type="url"
+                value={customFontUrl}
+                onChange={(event) => setCustomFontUrl(event.target.value)}
+                placeholder="https://…/ma-police.woff2"
+                aria-label="URL de la police personnalisée"
+                className="h-11 w-full rounded-full bg-fill px-4 text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+              />
+            ) : null}
+            {titleFont === "custom" && customFontUrl.trim() && !isValidFontUrl(customFontUrl) ? (
+              <p className="text-[13px] text-danger">
+                URL HTTPS attendue, se terminant par .woff2, .woff, .ttf ou .otf.
+              </p>
+            ) : null}
+            <p className="text-[22px] leading-tight" style={{ fontFamily: "var(--font-display)" }}>
+              Aperçu · mlsMOVIES
+            </p>
+          </div>
         </Row>
         <Row label="Défilement de la une" hint="Fait défiler les affiches de la page d’accueil.">
           <Switch label="Défilement de la une" checked={heroAutoplay} onChange={setHeroAutoplay} />
