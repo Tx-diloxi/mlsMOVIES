@@ -399,7 +399,7 @@ function SettingsPage() {
 
       <Group title="Application">
         <InstallRow />
-        <Row label="Mot de passe" hint="Verrouille à nouveau le site (efface le cookie de cette session).">
+        <Row label="Code d’accès" hint="Verrouille à nouveau le site (efface le cookie de cette session).">
           <Button
             variant="subtle"
             onClick={() => {

@@ -70,7 +70,7 @@ function AccessPage() {
                 setCode(e.target.value);
                 setError(null);
               }}
-              placeholder="Mot de passe"
+              placeholder="Code d’accès"
               className="h-12 w-full rounded-full bg-fill pr-4 pl-12 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
             />
           </div>
