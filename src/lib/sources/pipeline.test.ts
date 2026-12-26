@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { decodeRef, encodeRef } from "./aggregate";
 import { extractFromHtml, unpack } from "./extract";
+import { parseLogos } from "./logos";
 import { normTitle } from "./normalize";
 import { makeEpisodeId, parseEpisodeId, seasonLabel } from "@/lib/anime/format";
 import { categoryOf, parseM3u } from "./tv";
@@ -56,6 +57,19 @@ https://example.com/canal.m3u8
   assert.equal(channels[1].group, "Sport");
   assert.equal(categoryOf("Entertainment;Culture"), "Divertissement");
   assert.equal(categoryOf(undefined), "Autres");
+});
+
+test("parseLogos lit les logos de titre TMDB (HTML et relais Markdown)", () => {
+  const html =
+    '<li data-image-kind="title_logo" data-image-url="https://image.tmdb.org/t/p/original/abc.png" data-image-width="1996" data-image-height="365" data-language="fr-FR">';
+  assert.deepEqual(parseLogos(html, "fr-FR"), [
+    { url: "https://image.tmdb.org/t/p/original/abc.png", width: 1996, height: 365, lang: "fr-FR" },
+  ]);
+  const md =
+    "[![Image 5: Dune](https://media.themoviedb.org/t/p/w500/abc.png)](https://image.tmdb.org/t/p/original/abc.png \"Afficher l'original\") [1996x365](https://image.tmdb.org/t/p/original/abc.png \"Afficher l'original\")";
+  assert.deepEqual(parseLogos(md, "fr-FR"), [
+    { url: "https://image.tmdb.org/t/p/original/abc.png", width: 1996, height: 365, lang: "fr-FR" },
+  ]);
 });
 
 test("extractFromHtml lit un flux direct et décompacte p.a.c.k.e.r.", () => {

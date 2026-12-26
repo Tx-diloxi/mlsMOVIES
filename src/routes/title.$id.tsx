@@ -154,9 +154,21 @@ function TitlePage() {
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <h1 className={cn("display-title text-white", posterTitleSize(data.title))}>
-              {data.title}
-            </h1>
+            {data.logo ? (
+              <>
+                <h1 className="sr-only">{data.title}</h1>
+                <img
+                  src={data.logo}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="max-h-[clamp(72px,10vw,160px)] max-w-full object-contain object-left drop-shadow-[0_8px_32px_rgba(0,0,0,0.8)]"
+                />
+              </>
+            ) : (
+              <h1 className={cn("display-title text-white", posterTitleSize(data.title))}>
+                {data.title}
+              </h1>
+            )}
           </div>
           <div className="min-w-0">
             {description ? (

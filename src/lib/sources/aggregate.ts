@@ -16,6 +16,8 @@ export interface CatalogItem {
   title: string;
   year?: number;
   kind: Kind;
+  /** Identifiant TMDB, quand une source le fournit (permet de récupérer le logo de l'affiche). */
+  tmdbId?: number;
   image: string;
   banner: string;
   url?: string;
@@ -125,6 +127,7 @@ function merge(items: TaggedItem[], limit = 160): CatalogItem[] {
         title: best.title,
         year: best.year ?? yearFrom(best.title),
         kind: best.kind,
+        tmdbId: rows.find((r) => Number.isInteger(r.tmdbId))?.tmdbId,
         image,
         banner,
         url: best.url,

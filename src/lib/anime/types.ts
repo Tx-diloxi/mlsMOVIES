@@ -10,6 +10,8 @@ export interface AnimeCard {
   source?: string;
   /** Sous-titre court sous le titre (ex. « 2024 · Film »). */
   caption?: string;
+  /** Logo officiel du titre (typographie de l'affiche), quand TMDB en publie un. */
+  logo?: string;
   year?: number;
   kind?: "movie" | "series" | "anime" | "scan";
 }

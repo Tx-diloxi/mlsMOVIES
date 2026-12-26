@@ -25,7 +25,8 @@ Les protections anti-robot ne sont pas contournées : un site dont le lecteur d�
 - Lecteur vidéo : VOSTFR / VF, sélecteur de sources (site + hébergeur), raccourcis clavier, vitesse mémorisée, saut du générique, épisode suivant automatique, progression locale
 - TV en direct : recherche, catégories, lecteur HLS intégré
 - Bibliothèque locale : favoris, progression, reprise, export/import JSON (stockage navigateur)
-- Palette de recherche `Ctrl K`, thème clair/sombre/auto, **police des titres personnalisable** (Anybody, Inter, Outfit, Playfair, Space Mono ou fichier `.woff2/.ttf/.otf` par URL), bandeau de santé des sources
+- **Titres à l'affiche** : comme dans Lume/mlsTV, la une et les fiches affichent le **logo officiel du titre** (lettres de l'affiche, via TMDB, français en priorité) quand il existe ; sinon le titre en texte avec la **police des titres personnalisable** (Anybody, Inter, Outfit, Playfair, Space Mono ou fichier `.woff2/.ttf/.otf` par URL)
+- Palette de recherche `Ctrl K`, thème clair/sombre/auto, bandeau de santé des sources
 - **Code d'accès** : `/access` demande un code partagé, vérifié côté serveur et mémorisé dans un cookie signé `HttpOnly` (30 jours). Toutes les server functions et les routes `/api/*` l'exigent.
 - **Téléchargement local** : bouton « Télécharger » sur la fiche et le lecteur → `/api/download` choisit le meilleur MP4 direct parmi toutes les sources, gère le `Referer` de l'hébergeur et le relaie en pièce jointe (`Content-Disposition`) vers le dossier Téléchargements du navigateur. Repli automatique sur l'autre langue si aucun MP4 n'est disponible ; les titres uniquement HLS/iframe renvoient un message explicite.
 

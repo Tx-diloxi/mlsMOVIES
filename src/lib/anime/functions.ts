@@ -20,16 +20,27 @@ export const fetchAccessState = createServerFn({ method: "GET" }).handler(async 
   return { locked: true, authenticated: hasServerFnAccess() };
 });
 
-const toCard = (item: CatalogItem): AnimeCard => ({
-  slug: item.id,
-  title: item.title,
-  image: item.image,
-  banner: item.banner || item.image,
-  source: item.provider,
-  year: item.year,
-  kind: item.kind,
-  caption: item.year ? String(item.year) : undefined,
-});
+function toCard(item: CatalogItem, logo?: string): AnimeCard {
+  return {
+    slug: item.id,
+    title: item.title,
+    image: item.image,
+    banner: item.banner || item.image,
+    source: item.provider,
+    year: item.year,
+    kind: item.kind,
+    logo,
+    caption: item.year ? String(item.year) : undefined,
+  };
+}
+
+/** Logo de l'affiche (TMDB) pour un titre, avec repli sur les sources alternatives. */
+async function logoFor(item: { tmdbId?: number; kind: string }, siblings?: CatalogItem[]) {
+  const id = item.tmdbId ?? siblings?.find((s) => Number.isInteger(s.tmdbId))?.tmdbId;
+  if (!id) return undefined;
+  const { getTitleLogo } = await import("@/lib/sources/logos");
+  return (await getTitleLogo(id, item.kind === "movie" ? "movie" : "tv")) ?? undefined;
+}
 
 export const fetchHome = createServerFn({ method: "GET" }).handler(async () => {
   await requireAccess();
@@ -39,11 +50,17 @@ export const fetchHome = createServerFn({ method: "GET" }).handler(async () => {
   ]);
   const [cat, tv] = await Promise.all([getCatalogue({ page: 1 }), getTv()]);
   const items = cat.items;
+  // Logos de l'affiche pour les 6 cartes de la une (cache serveur 24 h, repli sur le texte si absent).
+  const featuredItems = items.filter((i) => i.banner && i.banner !== i.image).slice(0, 6);
+  const logoEntries = await Promise.all(
+    featuredItems.map(async (i) => [i.id, await logoFor(i)] as const),
+  );
+  const logos = new Map(logoEntries);
   const sections = [
-    { id: "trending", title: "À la une", items: items.slice(0, 20).map(toCard) },
-    { id: "movies", title: "Films", items: items.filter((i) => i.kind === "movie").slice(0, 20).map(toCard) },
-    { id: "series", title: "Séries", items: items.filter((i) => i.kind === "series").slice(0, 20).map(toCard) },
-    { id: "animes", title: "Animes", items: items.filter((i) => i.kind === "anime").slice(0, 20).map(toCard) },
+    { id: "trending", title: "À la une", items: items.slice(0, 20).map((i) => toCard(i, logos.get(i.id))) },
+    { id: "movies", title: "Films", items: items.filter((i) => i.kind === "movie").slice(0, 20).map((i) => toCard(i)) },
+    { id: "series", title: "Séries", items: items.filter((i) => i.kind === "series").slice(0, 20).map((i) => toCard(i)) },
+    { id: "animes", title: "Animes", items: items.filter((i) => i.kind === "anime").slice(0, 20).map((i) => toCard(i)) },
   ].filter((s) => s.items.length > 0);
   return { sections, tv };
 });
@@ -54,7 +71,7 @@ export const fetchCatalogue = createServerFn({ method: "GET" })
   await requireAccess();
     const { getCatalogue } = await import("@/lib/sources/aggregate");
     const res = await getCatalogue({ page: data.page, kind: data.kind, source: data.source });
-    return { items: res.items.map(toCard), page: res.page, hasMore: res.hasMore };
+    return { items: res.items.map((i) => toCard(i)), page: res.page, hasMore: res.hasMore };
   });
 
 export const fetchSearch = createServerFn({ method: "GET" })
@@ -63,7 +80,7 @@ export const fetchSearch = createServerFn({ method: "GET" })
   await requireAccess();
     const { searchAll } = await import("@/lib/sources/aggregate");
     const res = await searchAll(data.query, { kind: data.kind, source: data.source });
-    return res.items.map(toCard);
+    return res.items.map((i) => toCard(i));
   });
 
 export interface TitleData {
@@ -82,7 +99,7 @@ export const fetchTitle = createServerFn({ method: "GET" })
     const res = await getTitle(data.id, data.title);
     if (!res) return null;
     return {
-      item: toCard(res),
+      item: toCard(res, await logoFor(res, res.siblings)),
       description: res.description,
       seasons: res.seasons,
       siblings: res.siblings,

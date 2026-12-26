@@ -83,7 +83,7 @@ export function AnimeCard({
         <span className="pointer-events-none absolute inset-0 rounded-card opacity-0 ring-2 ring-accent transition-opacity group-focus-visible:opacity-100" />
       </div>
       <div className="min-w-0 px-0.5">
-        <p className="line-clamp-2 text-[15px] leading-[1.3] font-medium">{anime.title}</p>
+        <p className="card-title line-clamp-2 text-[15px] leading-[1.3] font-medium">{anime.title}</p>
         {text ? <p className="mt-0.5 truncate text-[13px] text-muted">{text}</p> : null}
       </div>
     </>

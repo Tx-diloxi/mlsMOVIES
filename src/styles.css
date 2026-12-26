@@ -691,3 +691,9 @@ body {
   font-size: clamp(2.2rem, 6vw, 5rem);
   letter-spacing: -0.04em;
 }
+
+/* Titres des cartes : suivent la police des titres choisie dans les réglages. */
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+}

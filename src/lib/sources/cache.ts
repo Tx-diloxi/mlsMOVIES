@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /** Cache serveur mémoire + disque facultatif : évite de re-scraper les sources à chaque requête. */
-const memory = new Map<string, { at: number; value: unknown }>();
+const memory = new Map<string, { expires: number; value: unknown }>();
 const MAX_ENTRIES = 400;
 const CACHE_DIR = process.env.MLSMOVIES_CACHE_DIR ?? path.join(process.cwd(), ".cache");
 let diskReady: Promise<void> | null = null;
@@ -18,13 +18,17 @@ function disk() {
   return diskReady;
 }
 
-export async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+export async function cached<T>(
+  key: string,
+  ttlMs: number | ((value: T) => number),
+  load: () => Promise<T>,
+): Promise<T> {
   const now = Date.now();
   const hit = memory.get(key);
-  if (hit && now - hit.at < ttlMs) return hit.value as T;
+  if (hit && hit.expires > now) return hit.value as T;
 
   if (memory.size > MAX_ENTRIES) {
-    for (const [k, v] of memory) if (now - v.at > ttlMs) memory.delete(k);
+    for (const [k, v] of memory) if (v.expires <= now) memory.delete(k);
     if (memory.size > MAX_ENTRIES) memory.delete(memory.keys().next().value!);
   }
 
@@ -32,8 +36,8 @@ export async function cached<T>(key: string, ttlMs: number, load: () => Promise<
   const file = fileFor(key);
   try {
     const raw = await readFile(file, "utf8");
-    const entry = JSON.parse(raw) as { at: number; value: T };
-    if (entry.at + ttlMs > now) {
+    const entry = JSON.parse(raw) as { expires: number; value: T };
+    if (entry.expires > now) {
       memory.set(key, entry);
       return entry.value;
     }
@@ -42,9 +46,11 @@ export async function cached<T>(key: string, ttlMs: number, load: () => Promise<
   }
 
   const value = await load();
-  memory.set(key, { at: Date.now(), value });
+  const ttl = typeof ttlMs === "function" ? ttlMs(value) : ttlMs;
+  const entry = { expires: Date.now() + ttl, value };
+  memory.set(key, entry);
   await disk();
-  writeFile(file, JSON.stringify({ at: Date.now(), value })).catch(() => undefined);
+  writeFile(file, JSON.stringify(entry)).catch(() => undefined);
   return value;
 }
 
