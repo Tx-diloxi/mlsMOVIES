@@ -27,7 +27,9 @@ interface ApiTitle {
 }
 
 const img = (p: string | null | undefined, size: string) =>
-  p && /^\/?[A-Za-z0-9_.-]+$/.test(p) ? `https://image.tmdb.org/t/p/${size}/${p.replace(/^\//, "")}` : undefined;
+  p && /^\/?[A-Za-z0-9_.-]+$/.test(p)
+    ? `https://image.tmdb.org/t/p/${size}/${p.replace(/^\//, "")}`
+    : undefined;
 
 export function toItem(t: ApiTitle, type: "movie" | "tv"): ProviderItem | null {
   const title = type === "movie" ? t?.title : t?.name;
@@ -58,7 +60,9 @@ function parse(json: string): any {
 /** /api/catalog/browse?type=movie|tv */
 export function parseBrowse(json: string, type: "movie" | "tv") {
   const d = parse(json);
-  const items = ((d?.items as ApiTitle[]) ?? []).map((t) => toItem(t, type)).filter((i): i is ProviderItem => !!i);
+  const items = ((d?.items as ApiTitle[]) ?? [])
+    .map((t) => toItem(t, type))
+    .filter((i): i is ProviderItem => !!i);
   return { items, total: Number(d?.total) || 0, totalPages: Number(d?.totalPages) || 0 };
 }
 
@@ -94,8 +98,10 @@ export function parseEpisodes(json: string): Map<number, number> {
   const d = parse(json);
   if (!Array.isArray(d)) return out;
   for (const e of d) {
-    const s = Number(e?.season_number), n = Number(e?.episode_number);
-    if (e?.has_video === false || !Number.isInteger(s) || !Number.isInteger(n) || s < 0 || n < 1) continue;
+    const s = Number(e?.season_number),
+      n = Number(e?.episode_number);
+    if (e?.has_video === false || !Number.isInteger(s) || !Number.isInteger(n) || s < 0 || n < 1)
+      continue;
     out.set(s, Math.max(out.get(s) ?? 0, n));
   }
   return out;
@@ -132,9 +138,11 @@ export const streamflix: Provider = {
   // Films puis séries (pages 1..N films, ensuite séries), triés par ajout récent.
   async catalogue(page) {
     const p = Math.max(1, Math.floor(page));
-    const half = (type: "movie" | "tv") => api(`/api/catalog/browse?type=${type}&sort=recent&page=${p}&limit=${PAGE_SIZE}`);
+    const half = (type: "movie" | "tv") =>
+      api(`/api/catalog/browse?type=${type}&sort=recent&page=${p}&limit=${PAGE_SIZE}`);
     const [m, s] = await Promise.all([half("movie"), half("tv")]);
-    const pm = parseBrowse(m, "movie"), ps = parseBrowse(s, "tv");
+    const pm = parseBrowse(m, "movie"),
+      ps = parseBrowse(s, "tv");
     const totalPages = Math.max(pm.totalPages, ps.totalPages);
     return { items: [...pm.items, ...ps.items], hasMore: p < totalPages, totalPages };
   },
@@ -149,9 +157,20 @@ export const streamflix: Provider = {
     const m = ID.exec(externalId);
     if (!m) throw new Error("Identifiant invalide");
     const d = parseDetail(await api(`/api/catalog/by-tmdb/${m[1]}/${m[2]}`));
-    if (m[1] === "movie") return { ...d, seasons: [{ base: "film", label: "Film", kind: "video" as const, langs: [] as string[] }] };
+    if (m[1] === "movie")
+      return {
+        ...d,
+        seasons: [{ base: "film", label: "Film", kind: "video" as const, langs: [] as string[] }],
+      };
     const eps = await seasonsOf(m[2]);
-    const seasons = [...eps.keys()].sort((a, b) => a - b).map((n) => ({ base: String(n), label: `Saison ${n}`, kind: "video" as const, langs: [] as string[] }));
+    const seasons = [...eps.keys()]
+      .sort((a, b) => a - b)
+      .map((n) => ({
+        base: String(n),
+        label: `Saison ${n}`,
+        kind: "video" as const,
+        langs: [] as string[],
+      }));
     return { ...d, seasons };
   },
 

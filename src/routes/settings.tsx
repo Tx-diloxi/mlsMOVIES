@@ -4,7 +4,13 @@ import { Download, FileUp, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
 import { buildBackup, parseBackup } from "@/lib/anime/backup";
-import { isValidFontUrl, TITLE_FONTS, useSettingsStore, type Theme, type TitleFont } from "@/lib/settings-store";
+import {
+  isValidFontUrl,
+  TITLE_FONTS,
+  useSettingsStore,
+  type Theme,
+  type TitleFont,
+} from "@/lib/settings-store";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn, plural } from "@/lib/utils";
 import { Segmented } from "@/components/ui/segmented";
@@ -19,8 +25,8 @@ type InstallPrompt = Event & { prompt: () => Promise<void> };
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-2">
-      <h2 className="px-2 text-[20px]">{title}</h2>
+    <section className="space-y-3">
+      <h2 className="section-title px-1 text-[22px]">{title}</h2>
       <div className="divide-y divide-border overflow-hidden card">{children}</div>
     </section>
   );
@@ -64,7 +70,7 @@ function Switch({
       >
         <span
           className={cn(
-            "absolute top-1 left-1 size-6 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-transform duration-[var(--motion-quick)] ease-[var(--ease-smooth-out)]",
+            "absolute top-1 left-1 size-6 rounded-full bg-white transition-transform duration-[var(--motion-quick)] ease-[var(--ease-smooth-out)]",
             checked && "translate-x-5",
           )}
         />
@@ -255,7 +261,10 @@ function InstallRow() {
     return <Row label="Application installée" hint="mlsMOVIES s’ouvre en plein écran." />;
   if (prompt)
     return (
-      <Row label="Installer l’application" hint="Ajoute mlsMOVIES à l’écran d’accueil ou au bureau.">
+      <Row
+        label="Installer l’application"
+        hint="Ajoute mlsMOVIES à l’écran d’accueil ou au bureau."
+      >
         <Button
           onClick={() => {
             void prompt.prompt();
@@ -307,14 +316,23 @@ function SettingsPage() {
   if (!hydrated) return <div className="px-[var(--gutter)] py-8" />;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
-      <h1 className="display-title">Réglages</h1>
+    <div className="mx-auto max-w-2xl space-y-10 px-[var(--gutter)] pt-6 pb-16 max-md:pt-2">
+      <header className="max-w-2xl">
+        <p className="eyebrow mb-3">Préférences</p>
+        <h1 className="display-title">Réglages</h1>
+        <p className="mt-4 text-[15px] text-muted md:text-[16px]">
+          Apparence, lecture, scans et sauvegarde de ta bibliothèque.
+        </p>
+      </header>
 
       <Group title="Apparence">
         <Row label="Thème" hint="Auto suit le réglage de ton appareil.">
           <Segmented label="Thème" value={theme} options={THEMES} onChange={setTheme} />
         </Row>
-        <Row label="Police des titres" hint="Appliquée aux titres de pages, sections, affiches et au logo.">
+        <Row
+          label="Police des titres"
+          hint="Appliquée aux titres de pages, sections, affiches et au logo."
+        >
           <div className="w-full max-w-xs space-y-2">
             <select
               aria-label="Police des titres"
@@ -437,7 +455,10 @@ function SettingsPage() {
 
       <Group title="Application">
         <InstallRow />
-        <Row label="Code d’accès" hint="Verrouille à nouveau le site (efface le cookie de cette session).">
+        <Row
+          label="Code d’accès"
+          hint="Verrouille à nouveau le site (efface le cookie de cette session)."
+        >
           <Button
             variant="subtle"
             onClick={() => {

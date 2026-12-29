@@ -17,3 +17,13 @@ export function isTyping(target: EventTarget | null) {
     Boolean(target.closest("input, select, textarea, [contenteditable]"))
   );
 }
+
+/** Initiales d'un nom (« Leonardo DiCaprio » → « LD »), « ? » si vide. */
+export function initials(name: string): string {
+  const out = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  return out || "?";
+}

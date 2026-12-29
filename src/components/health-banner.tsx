@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { Lampion } from "@/components/lampion";
 import { useQuery } from "@tanstack/react-query";
@@ -25,7 +26,7 @@ export function HealthBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-[calc(var(--dock-h)+8px)] z-30 mx-auto flex w-auto max-w-md items-center justify-center gap-2 rounded-2xl bg-elevated px-4 py-2.5 text-center text-sm text-muted shadow-[var(--shadow-border)] md:bottom-6 md:max-w-xl"
+      className="glass-strong fixed inset-x-4 bottom-[calc(var(--dock-h)+8px)] z-30 mx-auto flex w-auto max-w-md items-center justify-center gap-2 rounded-[28px] py-2 pr-2 pl-4 text-center text-sm text-muted md:bottom-6 md:max-w-xl"
     >
       {status === "down" ? (
         <Lampion
@@ -49,7 +50,7 @@ export function HealthBanner() {
           window.sessionStorage.setItem("health-closed", status);
           setClosed(status);
         }}
-        className="inline-flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-fg/10"
+        className={buttonVariants({ variant: "ghost", size: "icon", className: "shrink-0" })}
       >
         <X className="size-4" />
       </button>

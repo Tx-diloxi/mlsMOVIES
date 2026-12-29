@@ -30,16 +30,9 @@ function toCard(item: CatalogItem, logo?: string): AnimeCard {
     year: item.year,
     kind: item.kind,
     logo,
+    tmdbId: item.tmdbId,
     caption: item.year ? String(item.year) : undefined,
   };
-}
-
-/** Logo de l'affiche (TMDB) pour un titre, avec repli sur les sources alternatives. */
-async function logoFor(item: { tmdbId?: number; kind: string }, siblings?: CatalogItem[]) {
-  const id = item.tmdbId ?? siblings?.find((s) => Number.isInteger(s.tmdbId))?.tmdbId;
-  if (!id) return undefined;
-  const { getTitleLogo } = await import("@/lib/sources/logos");
-  return (await getTitleLogo(id, item.kind === "movie" ? "movie" : "tv")) ?? undefined;
 }
 
 export const fetchHome = createServerFn({ method: "GET" }).handler(async () => {
@@ -50,34 +43,96 @@ export const fetchHome = createServerFn({ method: "GET" }).handler(async () => {
   ]);
   const [cat, tv] = await Promise.all([getCatalogue({ page: 1 }), getTv()]);
   const items = cat.items;
-  // Logos de l'affiche pour les 6 cartes de la une (cache serveur 24 h, repli sur le texte si absent).
-  const featuredItems = items.filter((i) => i.banner && i.banner !== i.image).slice(0, 6);
-  const logoEntries = await Promise.all(
-    featuredItems.map(async (i) => [i.id, await logoFor(i)] as const),
-  );
-  const logos = new Map(logoEntries);
+  // Les logos et métadonnées TMDB sont chargés à la demande côté client (fetchTmdbExtras)
+  // pour ne jamais bloquer l'accueil sur un scrape externe.
   const sections = [
-    { id: "trending", title: "À la une", items: items.slice(0, 20).map((i) => toCard(i, logos.get(i.id))) },
-    { id: "movies", title: "Films", items: items.filter((i) => i.kind === "movie").slice(0, 20).map((i) => toCard(i)) },
-    { id: "series", title: "Séries", items: items.filter((i) => i.kind === "series").slice(0, 20).map((i) => toCard(i)) },
-    { id: "animes", title: "Animes", items: items.filter((i) => i.kind === "anime").slice(0, 20).map((i) => toCard(i)) },
+    { id: "trending", title: "À la une", items: items.slice(0, 20).map((i) => toCard(i)) },
+    {
+      id: "movies",
+      title: "Films",
+      items: items
+        .filter((i) => i.kind === "movie")
+        .slice(0, 20)
+        .map((i) => toCard(i)),
+    },
+    {
+      id: "series",
+      title: "Séries",
+      items: items
+        .filter((i) => i.kind === "series")
+        .slice(0, 20)
+        .map((i) => toCard(i)),
+    },
+    {
+      id: "animes",
+      title: "Animes",
+      items: items
+        .filter((i) => i.kind === "anime")
+        .slice(0, 20)
+        .map((i) => toCard(i)),
+    },
   ].filter((s) => s.items.length > 0);
   return { sections, tv };
 });
 
-export const fetchCatalogue = createServerFn({ method: "GET" })
-  .validator((data: { page: number; kind?: "movie" | "series" | "anime" | "scan"; source?: string }) => data)
-  .handler(async ({ data }): Promise<CataloguePage> => {
+export const fetchTmdbExtras = createServerFn({ method: "GET" })
+  .validator(
+    (data: { tmdbId?: number; type?: "movie" | "tv"; title?: string; year?: number }) => data,
+  )
+  .handler(async ({ data }) => {
+    await requireAccess();
+    const { getTmdbExtras } = await import("@/lib/sources/tmdb");
+    return getTmdbExtras(data);
+  });
+
+export const fetchTrending = createServerFn({ method: "GET" }).handler(async () => {
   await requireAccess();
+  const { getTmdbTrending } = await import("@/lib/sources/tmdb-discover");
+  return getTmdbTrending();
+});
+
+export const searchPeople = createServerFn({ method: "GET" })
+  .validator((data: { query: string }) => data)
+  .handler(async ({ data }) => {
+    await requireAccess();
+    const { searchTmdbPeople } = await import("@/lib/sources/tmdb-discover");
+    return searchTmdbPeople(data.query);
+  });
+
+export const fetchRatings = createServerFn({ method: "GET" })
+  .validator((data: { tmdbId: number; type: "movie" | "tv" }) => data)
+  .handler(async ({ data }) => {
+    await requireAccess();
+    const { getTitleRatings } = await import("@/lib/sources/ratings");
+    return getTitleRatings(data.type, data.tmdbId);
+  });
+
+export const fetchTmdbPerson = createServerFn({ method: "GET" })
+  .validator((data: { id: number }) => data)
+  .handler(async ({ data }) => {
+    await requireAccess();
+    const { getTmdbPerson } = await import("@/lib/sources/tmdb");
+    return getTmdbPerson(data.id);
+  });
+
+export const fetchCatalogue = createServerFn({ method: "GET" })
+  .validator(
+    (data: { page: number; kind?: "movie" | "series" | "anime" | "scan"; source?: string }) => data,
+  )
+  .handler(async ({ data }): Promise<CataloguePage> => {
+    await requireAccess();
     const { getCatalogue } = await import("@/lib/sources/aggregate");
     const res = await getCatalogue({ page: data.page, kind: data.kind, source: data.source });
     return { items: res.items.map((i) => toCard(i)), page: res.page, hasMore: res.hasMore };
   });
 
 export const fetchSearch = createServerFn({ method: "GET" })
-  .validator((data: { query: string; kind?: "movie" | "series" | "anime" | "scan"; source?: string }) => data)
+  .validator(
+    (data: { query: string; kind?: "movie" | "series" | "anime" | "scan"; source?: string }) =>
+      data,
+  )
   .handler(async ({ data }) => {
-  await requireAccess();
+    await requireAccess();
     const { searchAll } = await import("@/lib/sources/aggregate");
     const res = await searchAll(data.query, { kind: data.kind, source: data.source });
     return res.items.map((i) => toCard(i));
@@ -94,12 +149,26 @@ export interface TitleData {
 export const fetchTitle = createServerFn({ method: "GET" })
   .validator((data: { id: string; title?: string }) => data)
   .handler(async ({ data }): Promise<TitleData | null> => {
-  await requireAccess();
+    await requireAccess();
     const { getTitle } = await import("@/lib/sources/aggregate");
-    const res = await getTitle(data.id, data.title);
+    let id = data.id;
+    // Titre venu de TMDB (tendances, filmographie) : on le retrouve dans le catalogue des sources,
+    // puis la page remplace l'adresse par celle de la vraie fiche.
+    const { parseTmdbRef } = await import("@/lib/sources/tmdb-shared");
+    const ref = parseTmdbRef(id);
+    if (ref) {
+      const { resolveTmdbRef } = await import("@/lib/sources/tmdb-discover");
+      const real = await resolveTmdbRef(id, data.title);
+      if (!real) return null;
+      id = real;
+    }
+    const res = await getTitle(id, data.title);
     if (!res) return null;
+    const item = toCard(res);
+    // L'identifiant TMDB est déjà connu par le lien : pas besoin de le rechercher par titre.
+    if (ref && !item.tmdbId) item.tmdbId = ref.id;
     return {
-      item: toCard(res, await logoFor(res, res.siblings)),
+      item,
       description: res.description,
       seasons: res.seasons,
       siblings: res.siblings,
@@ -115,16 +184,18 @@ export interface EpisodesData {
 export const fetchEpisodes = createServerFn({ method: "GET" })
   .validator((data: { id: string; title?: string }) => data)
   .handler(async ({ data }): Promise<EpisodesData> => {
-  await requireAccess();
+    await requireAccess();
     const { getTitle } = await import("@/lib/sources/aggregate");
     const res = await getTitle(data.id, data.title);
     return { seasons: res?.seasons ?? [] };
   });
 
 export const fetchStreams = createServerFn({ method: "GET" })
-  .validator((data: { id: string; season: string; episode: number; lang: Lang; title?: string }) => data)
+  .validator(
+    (data: { id: string; season: string; episode: number; lang: Lang; title?: string }) => data,
+  )
   .handler(async ({ data }): Promise<StreamSource[]> => {
-  await requireAccess();
+    await requireAccess();
     const { getStreams } = await import("@/lib/sources/aggregate");
     const res = await getStreams(data);
     return res.streams.map((s) => ({
@@ -142,7 +213,7 @@ export const fetchStreams = createServerFn({ method: "GET" })
 export const fetchScans = createServerFn({ method: "GET" })
   .validator((data: { id: string; base: string }) => data)
   .handler(async ({ data }) => {
-  await requireAccess();
+    await requireAccess();
     const { getScanChapters } = await import("@/lib/sources/aggregate");
     const res = await getScanChapters(data.id, data.base);
     const source = res.sources[0];
@@ -185,16 +256,18 @@ export interface SourceStatus {
   ok: boolean | null;
 }
 
-export const fetchSources = createServerFn({ method: "GET" }).handler(async (): Promise<SourceStatus[]> => {
-  await requireAccess();
-  const { getSourceHealth } = await import("@/lib/sources/aggregate");
-  return getSourceHealth();
-});
+export const fetchSources = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SourceStatus[]> => {
+    await requireAccess();
+    const { getSourceHealth } = await import("@/lib/sources/aggregate");
+    return getSourceHealth();
+  },
+);
 
 export const fetchHealth = createServerFn({ method: "GET" })
   .validator((data: { wait: boolean }) => data)
   .handler(async ({ data }): Promise<HealthReport | null> => {
-  await requireAccess();
+    await requireAccess();
     const { getHealth } = await import("./health.server");
     return getHealth(data.wait);
   });

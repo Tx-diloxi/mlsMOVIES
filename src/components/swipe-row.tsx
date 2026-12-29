@@ -103,7 +103,7 @@ export function SwipeRow({
         }}
         style={{
           transform: `translateX(${x}px)`,
-          paddingLeft: editing ? 44 : 0,
+          paddingLeft: editing ? 48 : 0,
           transition: dragging
             ? "none"
             : "transform var(--motion-fast) var(--ease-smooth-out), padding var(--motion-fast) var(--ease-smooth-out)",
@@ -117,7 +117,7 @@ export function SwipeRow({
           type="button"
           aria-label={open ? "Annuler" : `${label}`}
           onClick={() => setX(open ? 0 : OPEN)}
-          className="absolute top-1/2 left-3 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-danger text-white active:scale-90"
+          className="absolute top-1/2 left-1 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-danger text-white active:scale-90"
         >
           <Minus className="size-4" strokeWidth={3} />
         </button>

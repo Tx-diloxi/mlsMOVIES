@@ -44,7 +44,7 @@ export function SeriesRow({ item }: { item: ResumeItem }) {
           alt=""
           referrerPolicy="no-referrer"
           loading="lazy"
-          className="h-[72px] w-12 rounded-sm bg-elevated object-cover"
+          className="h-[76px] w-[52px] rounded-poster bg-elevated object-cover"
         />
         {upToDate ? (
           <span className="absolute -right-1.5 -bottom-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-accent-fg ring-2 ring-bg">

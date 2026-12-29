@@ -5,7 +5,13 @@ import type { Provider, ProviderItem, ProviderStream } from "./types";
 // vers /<jeton>/home/<nom>. Le jeton est lu à chaque fois sur la page d'accueil (mis en cache).
 
 const decode = (s: string) =>
-  s.replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/[‎‏]/g, "").trim();
+  s
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .replace(/[‎‏]/g, "")
+    .trim();
 
 /** Lien « Entrer » de la page d'accueil → jeton de chemin. */
 export function parseGateToken(html: string): string | null {
@@ -97,7 +103,10 @@ export function gateProvider(id: string, siteUrl: string): Provider {
     async search(query) {
       const b = await base();
       const res = await fetchSearch(`${b}/home/${name}`, origin, query);
-      return parseCards(res, new URL(b).pathname).map((i) => ({ ...i, url: `${b}/b/${name}/${i.externalId}` }));
+      return parseCards(res, new URL(b).pathname).map((i) => ({
+        ...i,
+        url: `${b}/b/${name}/${i.externalId}`,
+      }));
     },
 
     async details(externalId) {
@@ -106,7 +115,11 @@ export function gateProvider(id: string, siteUrl: string): Provider {
       const page = await getText(`${b}/b/${name}/${externalId}`, origin + "/", 15000);
       if (!page.text) throw new Error("Introuvable ou site indisponible");
       const f = parseFilm(page.text);
-      return { description: f.description, image: f.image, seasons: [{ base: "film", label: "Film", kind: "video", langs: [] }] };
+      return {
+        description: f.description,
+        image: f.image,
+        seasons: [{ base: "film", label: "Film", kind: "video", langs: [] }],
+      };
     },
 
     async episodeCount() {
@@ -120,7 +133,12 @@ export function gateProvider(id: string, siteUrl: string): Provider {
       const f = parseFilm(page.text);
       if (!f.iframe || !/^https:\/\//i.test(f.iframe)) return [];
       // La langue n'est pas indiquée par le site : on renvoie la langue demandée.
-      const s: ProviderStream = { kind: "iframe", url: f.iframe, host: new URL(f.iframe).hostname, lang };
+      const s: ProviderStream = {
+        kind: "iframe",
+        url: f.iframe,
+        host: new URL(f.iframe).hostname,
+        lang,
+      };
       return [s];
     },
   };
@@ -130,7 +148,12 @@ async function fetchSearch(url: string, origin: string, query: string): Promise<
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", Referer: origin + "/", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/138.0.0.0 Safari/537.36" },
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Referer: origin + "/",
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/138.0.0.0 Safari/537.36",
+      },
       body: new URLSearchParams({ searchword: query.slice(0, 80) }),
       signal: AbortSignal.timeout(10000),
     });
@@ -139,4 +162,3 @@ async function fetchSearch(url: string, origin: string, query: string): Promise<
     return "";
   }
 }
-

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mlsMOVIES · polices</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Diplomata&family=Diplomata+SC&family=Menbere:wght@100..700&family=Monoton&family=Sigmar+One&family=Uncial+Antiqua&family=Inter+Tight:wght@400;500;600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --muted: rgba(235, 235, 245, 0.62);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #000;
+        color: #fff;
+        font-family: "Inter Tight", system-ui, sans-serif;
+      }
+      header {
+        padding: 40px clamp(16px, 4vw, 64px) 8px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(28px, 3vw, 40px);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      header p {
+        margin: 8px 0 0;
+        color: var(--muted);
+      }
+      .font {
+        position: relative;
+        margin: 32px clamp(16px, 4vw, 64px) 0;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #0d0d0f;
+      }
+      .scene {
+        position: relative;
+        height: clamp(220px, 34vw, 420px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .scene img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.38;
+      }
+      .scene .big {
+        position: relative;
+        margin: 0;
+        font-size: clamp(44px, 9.5vw, 170px);
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 14px 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .bar .small {
+        font-size: 24px;
+        line-height: 44px;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .meta strong {
+        color: #fff;
+        font-weight: 500;
+      }
+      .meta a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .meta a:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .now {
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+        font-size: 12px;
+      }
+      footer {
+        padding: 40px clamp(16px, 4vw, 64px) 80px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Polices pour mlsMOVIES</h1>
+      <p>Chaque police en grand (l'ouverture) et en petit (en haut à gauche). « Voir dans l'ouverture » ouvre le prototype avec cette police.</p>
+    </header>
+    <main id="list"></main>
+    <footer>Pour garder une police, dites-moi son nom : je la mets dans l'app et le prototype.</footer>
+
+    <script>
+      const BG = "https://image.tmdb.org/t/p/w1280/aqFZcr2dxSZ2UwWSo1WC6C0rwDf.jpg";
+      const FONTS = [
+        { id: "monoton", name: "Monoton", css: "'Monoton', sans-serif", note: "néon de cinéma, lignes parallèles", current: true },
+        { id: "diplomata", name: "Diplomata", css: "'Diplomata', serif", note: "didone très large, affiche ancienne" },
+        { id: "diplomata-sc", name: "Diplomata SC", css: "'Diplomata SC', serif", note: "même chose, petites capitales" },
+        { id: "sigmar", name: "Sigmar One", css: "'Sigmar One', sans-serif", note: "très grasse et ronde, ton joyeux" },
+        { id: "menbere-300", name: "Menbere fine", css: "'Menbere', sans-serif", weight: 300, note: "grotesque fine, sobre" },
+        { id: "menbere-700", name: "Menbere grasse", css: "'Menbere', sans-serif", weight: 700, note: "grotesque grasse, sobre" },
+        { id: "uncial", name: "Uncial Antiqua", css: "'Uncial Antiqua', serif", note: "onciale" },
+      ];
+      const list = document.getElementById("list");
+      for (const f of FONTS) {
+        const style = `font-family:${f.css};font-weight:${f.weight ?? 400}`;
+        const sec = document.createElement("section");
+        sec.className = "font";
+        sec.innerHTML = `
+          <div class="scene"><img src="${BG}" alt="" loading="lazy" /><p class="big" style="${style}">mlsMOVIES</p></div>
+          <div class="bar">
+            <span class="small" style="${style}">mlsMOVIES</span>
+            <span class="meta">
+              <strong>${f.name}</strong> ${f.note} ${f.current ? '<span class="now">actuelle</span>' : ""}
+              <a href="./?p=0&font=${f.id}">Voir dans l'ouverture</a>
+            </span>
+          </div>`;
+        list.append(sec);
+      }
+      // Chaque police a sa largeur : le grand nom est ramené à 86 % du cadre.
+      const fit = () => {
+        for (const big of document.querySelectorAll(".big")) {
+          big.style.fontSize = "100px";
+          const ratio = (big.parentElement.clientWidth * 0.86) / big.scrollWidth;
+          big.style.fontSize = `${Math.min(170, 100 * ratio)}px`;
+        }
+      };
+      document.fonts.ready.then(fit);
+      addEventListener("resize", fit);
+    </script>
+  </body>
+</html>

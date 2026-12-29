@@ -14,18 +14,35 @@ function fileFor(key: string) {
 }
 
 function disk() {
-  diskReady ??= mkdir(CACHE_DIR, { recursive: true }).then(() => undefined).catch(() => undefined);
+  diskReady ??= mkdir(CACHE_DIR, { recursive: true })
+    .then(() => undefined)
+    .catch(() => undefined);
   return diskReady;
 }
+
+/** Chargements en cours : les appels simultanés sur une même clé partagent le même chargement. */
+const pending = new Map<string, Promise<unknown>>();
 
 export async function cached<T>(
   key: string,
   ttlMs: number | ((value: T) => number),
   load: () => Promise<T>,
 ): Promise<T> {
-  const now = Date.now();
   const hit = memory.get(key);
-  if (hit && hit.expires > now) return hit.value as T;
+  if (hit && hit.expires > Date.now()) return hit.value as T;
+  const inFlight = pending.get(key);
+  if (inFlight) return inFlight as Promise<T>;
+  const run = loadEntry(key, ttlMs, load).finally(() => pending.delete(key));
+  pending.set(key, run);
+  return run;
+}
+
+async function loadEntry<T>(
+  key: string,
+  ttlMs: number | ((value: T) => number),
+  load: () => Promise<T>,
+): Promise<T> {
+  const now = Date.now();
 
   if (memory.size > MAX_ENTRIES) {
     for (const [k, v] of memory) if (v.expires <= now) memory.delete(k);

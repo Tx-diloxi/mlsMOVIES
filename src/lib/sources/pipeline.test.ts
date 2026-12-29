@@ -67,17 +67,20 @@ test("parseLogos lit les logos de titre TMDB (HTML et relais Markdown)", () => {
     { url: "https://image.tmdb.org/t/p/original/abc.png", width: 1996, height: 365, lang: "fr-FR" },
   ]);
   const md =
-    "[![Image 5: Dune](https://media.themoviedb.org/t/p/w500/abc.png)](https://image.tmdb.org/t/p/original/abc.png \"Afficher l'original\") [1996x365](https://image.tmdb.org/t/p/original/abc.png \"Afficher l'original\")";
+    '[![Image 5: Dune](https://media.themoviedb.org/t/p/w500/abc.png)](https://image.tmdb.org/t/p/original/abc.png "Afficher l\'original") [1996x365](https://image.tmdb.org/t/p/original/abc.png "Afficher l\'original")';
   assert.deepEqual(parseLogos(md, "fr-FR"), [
     { url: "https://image.tmdb.org/t/p/original/abc.png", width: 1996, height: 365, lang: "fr-FR" },
   ]);
 });
 
 test("extractFromHtml lit un flux direct et décompacte p.a.c.k.e.r.", () => {
-  assert.deepEqual(extractFromHtml(`<script>file: "https://cdn.example.com/video.mp4?x=1"</script>`), {
-    url: "https://cdn.example.com/video.mp4?x=1",
-    kind: "mp4",
-  });
+  assert.deepEqual(
+    extractFromHtml(`<script>file: "https://cdn.example.com/video.mp4?x=1"</script>`),
+    {
+      url: "https://cdn.example.com/video.mp4?x=1",
+      kind: "mp4",
+    },
+  );
   assert.equal(extractFromHtml(`<img src="https://cdn.example.com/poster.jpg">`), null);
   const packed = `eval(function(p,a,c,k,e,d){return p}('var u="https://cdn.example.com/live/stream.m3u8";',1,1,'x'.split('|'),0,{}))`;
   assert.ok(unpack(packed)?.includes("stream.m3u8"));
@@ -88,7 +91,13 @@ test("Fluxora : catalogue public et iframe sans jeton pk", () => {
     JSON.stringify({
       pages: 12,
       items: [
-        { tmdb: 224377, type: "tv", title: "Harry Potter", year: 2026, poster: "/4NqpRFYM63YrBhWhdQC1rIM3836.jpg" },
+        {
+          tmdb: 224377,
+          type: "tv",
+          title: "Harry Potter",
+          year: 2026,
+          poster: "/4NqpRFYM63YrBhWhdQC1rIM3836.jpg",
+        },
         { tmdb: 550, type: "movie", title: "Fight Club", year: 1999 },
         { title: "Sans TMDB", year: 2026 },
       ],

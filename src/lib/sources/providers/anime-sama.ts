@@ -22,7 +22,12 @@ const SLUG = /^[a-z0-9-]+$/i;
 const BASE = /^[a-z0-9_-]+$/i;
 const LANGS: Record<Lang, string[]> = { sub: ["vostfr"], dub: ["vf", "vf1", "vf2"] };
 
-const toItem = (c: { slug: string; title: string; image: string; banner: string }): ProviderItem => ({
+const toItem = (c: {
+  slug: string;
+  title: string;
+  image: string;
+  banner: string;
+}): ProviderItem => ({
   externalId: c.slug,
   title: c.title,
   kind: "anime",
@@ -36,7 +41,10 @@ async function panel(slug: string, path: string) {
   return (await getText(`${root}${path}/`, root, 8000)).text;
 }
 
-async function arrays(slug: string, path: string): Promise<{ eps: EpsArrays; jeton: string | null }> {
+async function arrays(
+  slug: string,
+  path: string,
+): Promise<{ eps: EpsArrays; jeton: string | null }> {
   const html = await panel(slug, path);
   return { eps: parseEpsArrays(html), jeton: parseJeton(html) };
 }
@@ -111,7 +119,9 @@ export const animeSama: Provider = {
     const out: ProviderStream[] = [];
     for (const l of LANGS[lang]) {
       const { eps, jeton } = await arrays(slug, `${base}/${l}`);
-      const raws = Object.values(eps).map((a) => a[episode - 1]).filter(Boolean);
+      const raws = Object.values(eps)
+        .map((a) => a[episode - 1])
+        .filter(Boolean);
       const urls = await Promise.all(
         raws.map(async (raw) => {
           if (!/^lien:/i.test(raw)) return raw;

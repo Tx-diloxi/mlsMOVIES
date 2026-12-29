@@ -60,7 +60,9 @@ export function hasNextPage(html: string, section: string, page: number): boolea
 
 export function parseDetails(html: string) {
   const desc = /<p class="text-gray-400 mt-3">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
-  const image = abs(/"thumbnailUrl":\s*"([^"]+)"/.exec(html)?.[1]) ?? abs(/class="aspect-\[2\/3\][^>]*>\s*<img src="([^"]+)"/.exec(html)?.[1]);
+  const image =
+    abs(/"thumbnailUrl":\s*"([^"]+)"/.exec(html)?.[1]) ??
+    abs(/class="aspect-\[2\/3\][^>]*>\s*<img src="([^"]+)"/.exec(html)?.[1]);
   const player = /<iframe[^>]*id="player"[^>]*src="([^"]+)"/.exec(html)?.[1];
   return { description: decode(desc.replace(/<[^>]+>/g, " ")), image, player: abs(player) };
 }
@@ -90,7 +92,8 @@ export const movix: Provider = {
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
           Referer: ORIGIN + "/",
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/138.0.0.0 Safari/537.36",
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/138.0.0.0 Safari/537.36",
         },
         body: new URLSearchParams({ do: "search", subaction: "search", story: q }),
         signal: AbortSignal.timeout(12000),
@@ -104,7 +107,11 @@ export const movix: Provider = {
   async details(externalId) {
     if (!ID_RE.test(externalId)) throw new Error("Identifiant invalide");
     const [id, slug] = externalId.split("/");
-    const page = await getText(`${ORIGIN}/movie-vf/${id}/${encodeURIComponent(slug)}.html`, ORIGIN + "/", 15000);
+    const page = await getText(
+      `${ORIGIN}/movie-vf/${id}/${encodeURIComponent(slug)}.html`,
+      ORIGIN + "/",
+      15000,
+    );
     if (!page.text) throw new Error("Introuvable ou site indisponible");
     const d = parseDetails(page.text);
     return {

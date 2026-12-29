@@ -61,13 +61,19 @@ export function parseNouveautes(json: string): ProviderItem[] {
 }
 
 const unescape = (s: string) =>
-  s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  s
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
 
 export function parseDetails(html: string, slug: string) {
   const description = unescape(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "");
   const eps = new Map<number, number>();
   const re = new RegExp(`/series/${slug}/episode/(\\d+)/saison/(\\d+)`, "g");
-  for (const m of html.matchAll(re)) eps.set(Number(m[2]), Math.max(eps.get(Number(m[2])) ?? 0, Number(m[1])));
+  for (const m of html.matchAll(re))
+    eps.set(Number(m[2]), Math.max(eps.get(Number(m[2])) ?? 0, Number(m[1])));
   return { description, seasons: eps };
 }
 
@@ -109,7 +115,14 @@ export const miaw: Provider = {
     const seasons =
       m[1] === "film"
         ? [{ base: "film", label: "Film", kind: "video" as const, langs: [] as string[] }]
-        : [...d.seasons.keys()].sort((a, b) => a - b).map((n) => ({ base: String(n), label: `Saison ${n}`, kind: "video" as const, langs: [] as string[] }));
+        : [...d.seasons.keys()]
+            .sort((a, b) => a - b)
+            .map((n) => ({
+              base: String(n),
+              label: `Saison ${n}`,
+              kind: "video" as const,
+              langs: [] as string[],
+            }));
     return { description: d.description, seasons };
   },
 

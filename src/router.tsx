@@ -1,7 +1,7 @@
 import { createRouter } from "@tanstack/react-router";
 import { AppErrorComponent } from "@/lib/error-component";
 import { Link } from "@tanstack/react-router";
-import { EmptyState } from "@/components/empty-state";
+import { EmptyState, PageLoader } from "@/components/empty-state";
 import { routeTree } from "./routeTree.gen";
 
 /** Les cinq onglets sont au même niveau ; tout le reste (fiche, lecteur…) s'empile par-dessus. */
@@ -12,6 +12,10 @@ export function getRouter() {
   return createRouter({
     routeTree,
     defaultErrorComponent: AppErrorComponent,
+    // Entre deux pages, si le chargement dure : Lampion cherche (jamais un flash pour un chargement court).
+    defaultPendingComponent: () => <PageLoader />,
+    defaultPendingMs: 350,
+    defaultPendingMinMs: 400,
     defaultNotFoundComponent: () => (
       <EmptyState label="Lampion, triste, a perdu la page" title="Page introuvable">
         <Link to="/" className="underline">

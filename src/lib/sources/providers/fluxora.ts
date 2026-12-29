@@ -50,7 +50,9 @@ export function parseCatalogue(json: string): FluxoraCatalogue {
   try {
     const d = JSON.parse(json) as { items?: Release[]; pages?: number };
     return {
-      items: Array.isArray(d.items) ? d.items.map(toItem).filter((i): i is ProviderItem => !!i) : [],
+      items: Array.isArray(d.items)
+        ? d.items.map(toItem).filter((i): i is ProviderItem => !!i)
+        : [],
       totalPages: Number(d.pages) || 1,
     };
   } catch {
@@ -69,7 +71,12 @@ export function shouldEmbed(json: string): boolean {
 }
 
 /** Iframe officielle, sans clé ni jeton `pk`. */
-export function embedUrl(externalId: string, seasonBase: string, episode: number, lang: Lang): string | null {
+export function embedUrl(
+  externalId: string,
+  seasonBase: string,
+  episode: number,
+  lang: Lang,
+): string | null {
   const m = ID_RE.exec(externalId);
   if (!m || !Number.isInteger(episode) || episode < 1 || episode > 9999) return null;
   const [, media, tmdb] = m;
@@ -135,9 +142,10 @@ export const fluxora: Provider = {
   async details(externalId) {
     const m = ID_RE.exec(externalId);
     if (!m) throw new Error("Identifiant invalide");
-    const season: ProviderSeason = m[1] === "movie"
-      ? { base: "film", label: "Film", kind: "video", langs: ["sub", "dub"] }
-      : { base: "1", label: "Saison 1", kind: "video", langs: ["sub", "dub"] };
+    const season: ProviderSeason =
+      m[1] === "movie"
+        ? { base: "film", label: "Film", kind: "video", langs: ["sub", "dub"] }
+        : { base: "1", label: "Saison 1", kind: "video", langs: ["sub", "dub"] };
     return { seasons: [season] };
   },
 
@@ -156,7 +164,13 @@ export const fluxora: Provider = {
       q.set("episode", String(Math.floor(episode)));
     }
     // Sur panne de l'API ou état « non vérifié », on garde le lecteur visible.
-    if (!shouldEmbed(await getText(`${SITE}/api/embed-player/availability?${q}`, SITE + "/", 8000).then((r) => r.text)))
+    if (
+      !shouldEmbed(
+        await getText(`${SITE}/api/embed-player/availability?${q}`, SITE + "/", 8000).then(
+          (r) => r.text,
+        ),
+      )
+    )
       return [];
     return [{ kind: "iframe", url, host: "fluxora.sbs", lang }];
   },

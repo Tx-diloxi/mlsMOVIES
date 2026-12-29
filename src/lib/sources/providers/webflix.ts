@@ -57,7 +57,11 @@ interface ApiTitle {
   poster?: string;
   backdrop?: string;
   tmdb_id?: number;
-  seasons?: { season_number?: number; name?: string; episodes?: { episode_number?: number; players?: Record<string, string> }[] }[];
+  seasons?: {
+    season_number?: number;
+    name?: string;
+    episodes?: { episode_number?: number; players?: Record<string, string> }[];
+  }[];
   [k: string]: unknown;
 }
 
@@ -79,8 +83,19 @@ export function parseDetails(json: string, type: "movie" | "series"): ProviderDe
       : (t.seasons ?? [])
           .filter((s) => Number.isInteger(s.season_number))
           .sort((a, b) => a.season_number! - b.season_number!)
-          .map((s) => ({ base: String(s.season_number), label: s.name?.trim() || `Saison ${s.season_number}`, kind: "video" as const, langs: ["dub"] }));
-  return { description: t.description || undefined, image: httpsOnly(t.poster), banner: httpsOnly(t.backdrop), seasons };
+          .map((s) => ({
+            base: String(s.season_number),
+            label: s.name?.trim() || `Saison ${s.season_number}`,
+            kind: "video" as const,
+            langs: ["dub"],
+          }));
+  return {
+    description: t.description || undefined,
+    image: httpsOnly(t.poster),
+    banner: httpsOnly(t.backdrop),
+    tmdbId: Number.isInteger(t.tmdb_id) ? t.tmdb_id : undefined,
+    seasons,
+  };
 }
 
 export function parseEpisodeCount(json: string, seasonBase: string): number {
@@ -108,11 +123,19 @@ const playersOf = (p: Record<string, unknown> | undefined, lang: Lang) =>
     .map(([, v]) => toStream(typeof v === "string" ? v : undefined, lang))
     .filter((s): s is ProviderStream => !!s);
 
-export function parseStreams(json: string, type: "movie" | "series", seasonBase: string, episode: number, lang: Lang): ProviderStream[] {
+export function parseStreams(
+  json: string,
+  type: "movie" | "series",
+  seasonBase: string,
+  episode: number,
+  lang: Lang,
+): ProviderStream[] {
   const t = parseTitle(json);
   if (!t) return [];
   if (type === "movie") return playersOf(t, lang);
-  const ep = t.seasons?.find((s) => String(s.season_number) === seasonBase)?.episodes?.find((e) => e.episode_number === episode);
+  const ep = t.seasons
+    ?.find((s) => String(s.season_number) === seasonBase)
+    ?.episodes?.find((e) => e.episode_number === episode);
   return playersOf(ep?.players, lang);
 }
 
@@ -144,14 +167,18 @@ export const webflix: Provider = {
 
   async catalogue(page) {
     const p = Math.max(1, Math.floor(page));
-    const [m, s] = await Promise.all([api(`/api/movies?limit=${PAGE_SIZE}&page=${p}`), api(`/api/series?limit=${PAGE_SIZE}&page=${p}`)]);
+    const [m, s] = await Promise.all([
+      api(`/api/movies?limit=${PAGE_SIZE}&page=${p}`),
+      api(`/api/series?limit=${PAGE_SIZE}&page=${p}`),
+    ]);
     const a = parseList(m, "movie");
     const b = parseList(s, "series");
     return { items: [...a.items, ...b.items], hasMore: a.hasMore || b.hasMore };
   },
 
   async search(query) {
-    return parseList(await api(`/api/search?q=${encodeURIComponent(query.slice(0, 80))}`), "movie").items;
+    return parseList(await api(`/api/search?q=${encodeURIComponent(query.slice(0, 80))}`), "movie")
+      .items;
   },
 
   async details(externalId) {

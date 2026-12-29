@@ -1,5 +1,12 @@
 import { getText } from "../http";
-import type { Kind, Provider, ProviderDetails, ProviderItem, ProviderSeason, ProviderStream } from "./types";
+import type {
+  Kind,
+  Provider,
+  ProviderDetails,
+  ProviderItem,
+  ProviderSeason,
+  ProviderStream,
+} from "./types";
 
 // fexini.fr : vitrine WordPress qui liste des titres (films / séries / animes) et renvoie vers les fiches
 // de cinefiche.com (/fiches/<id>/<slug>). Les fiches embarquent leurs données en JSON (window.bootstrapData).
@@ -60,7 +67,13 @@ export function parseSearch(html: string): ProviderItem[] {
     seen.add(id);
     const badge = /posterBadge">([^<]*)</.exec(body)?.[1]?.toLowerCase() ?? "";
     const image = /<img[^>]*src="(https:[^"]+)"/.exec(body)?.[1];
-    out.push({ externalId: id, title, kind: /s[ée]rie/.test(badge) ? "series" : "movie", image, url: ficheUrl(id) });
+    out.push({
+      externalId: id,
+      title,
+      kind: /s[ée]rie/.test(badge) ? "series" : "movie",
+      image,
+      url: ficheUrl(id),
+    });
   }
   return out;
 }
@@ -111,16 +124,26 @@ export function parseFiche(html: string): FicheData | null {
 export function seasonsOf(f: FicheData): ProviderSeason[] {
   if (!f.isSeries) return [{ base: "film", label: "Film", kind: "video", langs: [] }];
   if (!f.seasons.length) return [{ base: "1", label: "Saison 1", kind: "video", langs: [] }];
-  return f.seasons.map((s) => ({ base: String(s.number), label: `Saison ${s.number}`, kind: "video", langs: [] }));
+  return f.seasons.map((s) => ({
+    base: String(s.number),
+    label: `Saison ${s.number}`,
+    kind: "video",
+    langs: [],
+  }));
 }
 
 /** Vidéos de lecture (pas les bandes-annonces / extraits) correspondant à la saison/épisode. */
-export function playableVideos(f: FicheData, season: number | undefined, episode: number): FicheData["videos"] {
+export function playableVideos(
+  f: FicheData,
+  season: number | undefined,
+  episode: number,
+): FicheData["videos"] {
   return f.videos.filter(
     (v) =>
       /^https:\/\//i.test(v.src) &&
       /^(full|film|movie|episode|stream)/i.test(v.category) &&
-      (season === undefined || ((v.season ?? season) === season && (v.episode ?? episode) === episode)),
+      (season === undefined ||
+        ((v.season ?? season) === season && (v.episode ?? episode) === episode)),
   );
 }
 

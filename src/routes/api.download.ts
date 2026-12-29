@@ -41,7 +41,13 @@ export const Route = createFileRoute("/api/download")({
         const episode = Number(q.get("episode") ?? "1");
         const lang: Lang = q.get("lang") === "sub" ? "sub" : "dub";
         const title = (q.get("title") ?? "").slice(0, 120);
-        if (!id.includes(":") || !/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(season) || !Number.isInteger(episode) || episode < 1 || episode > 5000) {
+        if (
+          !id.includes(":") ||
+          !/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(season) ||
+          !Number.isInteger(episode) ||
+          episode < 1 ||
+          episode > 5000
+        ) {
           return Response.json({ error: "Paramètres invalides" }, { status: 400 });
         }
 

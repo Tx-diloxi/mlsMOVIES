@@ -9,6 +9,7 @@ export function isProxiedImageHost(hostname: string): boolean {
     h === siteHost ||
     h.endsWith(`.${siteHost}`) ||
     h === "image.tmdb.org" ||
+    h === "media.themoviedb.org" ||
     h === "cdn.toonaki.com"
   );
 }

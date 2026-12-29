@@ -13,10 +13,15 @@ export function unpack(src: string): string | null {
   if (!m) return null;
   const base = Number(m[2]);
   const words = m[4].split("|");
-  const enc = (n: number): string => (n < base ? "" : enc(Math.floor(n / base))) + ((n %= base) > 35 ? String.fromCharCode(n + 29) : n.toString(36));
+  const enc = (n: number): string =>
+    (n < base ? "" : enc(Math.floor(n / base))) +
+    ((n %= base) > 35 ? String.fromCharCode(n + 29) : n.toString(36));
   const dict = new Map<string, string>();
   for (let i = Number(m[3]) - 1; i >= 0; i--) dict.set(enc(i), words[i] || enc(i));
-  return m[1].replace(/\\'/g, "'").replace(/\\\\/g, "\\").replace(/\b\w+\b/g, (w) => dict.get(w) ?? w);
+  return m[1]
+    .replace(/\\'/g, "'")
+    .replace(/\\\\/g, "\\")
+    .replace(/\b\w+\b/g, (w) => dict.get(w) ?? w);
 }
 
 const MEDIA = /^https?:\/\/[^\s"'\\]+?\.(?:m3u8|mp4)(?:\?[^\s"'\\]*)?$/i;
@@ -30,7 +35,8 @@ export function extractFromHtml(html: string): { url: string; kind: "mp4" | "hls
   // Les pages écrivent souvent leurs URL dans du JS avec des « \/ » échappés (JSON) : on les normalise d'abord.
   html = html.replace(/\\\//g, "/");
   const texts = [html];
-  for (const block of html.match(/eval\(function\(p,a,c,k,e,[dr]\)[\s\S]*?\.split\('\|'\)[^<]*/g) ?? []) {
+  for (const block of html.match(/eval\(function\(p,a,c,k,e,[dr]\)[\s\S]*?\.split\('\|'\)[^<]*/g) ??
+    []) {
     const u = unpack(block);
     if (u) texts.push(u);
   }
@@ -38,7 +44,8 @@ export function extractFromHtml(html: string): { url: string; kind: "mp4" | "hls
     for (const re of PATTERNS)
       for (const m of text.matchAll(re)) {
         const url = m[1].replace(/\\\//g, "/");
-        if (MEDIA.test(url) && !/(?:preview|thumb|sprite|poster)/i.test(url)) return { url, kind: /\.m3u8/i.test(url) ? "hls" : "mp4" };
+        if (MEDIA.test(url) && !/(?:preview|thumb|sprite|poster)/i.test(url))
+          return { url, kind: /\.m3u8/i.test(url) ? "hls" : "mp4" };
       }
   return null;
 }

@@ -23,6 +23,7 @@ import { Route as ApiDownloadRouteImport } from './routes/api.download'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiImgRouteImport } from './routes/api.img'
 import { Route as ApiProxyRouteImport } from './routes/api.proxy'
+import { Route as PersonIdRouteImport } from './routes/person.$id'
 import { Route as TitleIdRouteImport } from './routes/title.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -95,6 +96,11 @@ const ApiProxyRoute = ApiProxyRouteImport.update({
   path: '/api/proxy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonIdRoute = PersonIdRouteImport.update({
+  id: '/person/$id',
+  path: '/person/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TitleIdRoute = TitleIdRouteImport.update({
   id: '/title/$id',
   path: '/title/$id',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
+  '/person/$id': typeof PersonIdRoute
   '/title/$id': typeof TitleIdRoute
 }
 export interface FileRoutesByTo {
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
+  '/person/$id': typeof PersonIdRoute
   '/title/$id': typeof TitleIdRoute
 }
 export interface FileRoutesById {
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
+  '/person/$id': typeof PersonIdRoute
   '/title/$id': typeof TitleIdRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/img'
     | '/api/proxy'
+    | '/person/$id'
     | '/title/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/img'
     | '/api/proxy'
+    | '/person/$id'
     | '/title/$id'
   id:
     | '__root__'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/img'
     | '/api/proxy'
+    | '/person/$id'
     | '/title/$id'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiImgRoute: typeof ApiImgRoute
   ApiProxyRoute: typeof ApiProxyRoute
+  PersonIdRoute: typeof PersonIdRoute
   TitleIdRoute: typeof TitleIdRoute
 }
 
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProxyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/person/$id': {
+      id: '/person/$id'
+      path: '/person/$id'
+      fullPath: '/person/$id'
+      preLoaderRoute: typeof PersonIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/title/$id': {
       id: '/title/$id'
       path: '/title/$id'
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiImgRoute: ApiImgRoute,
   ApiProxyRoute: ApiProxyRoute,
+  PersonIdRoute: PersonIdRoute,
   TitleIdRoute: TitleIdRoute,
 }
 export const routeTree = rootRouteImport

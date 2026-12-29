@@ -16,7 +16,7 @@ export const Route = createRootRoute({
       authenticated = state.authenticated;
     } else {
       const res = await fetch("/api/access");
-      authenticated = Boolean((await res.json() as { authenticated?: boolean }).authenticated);
+      authenticated = Boolean(((await res.json()) as { authenticated?: boolean }).authenticated);
     }
     if (!authenticated) {
       throw redirect({
@@ -30,7 +30,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: APP_NAME },
-      { name: "theme-color", content: "#0e0e0f" },
+      { name: "theme-color", content: "#020203" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: APP_NAME },
@@ -51,7 +51,7 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,500..800&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400..800&family=Playfair+Display:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,500..800&family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400..800&family=Playfair+Display:wght@600;700;800&family=Space+Mono:wght@400;700&family=Monoton&display=swap",
       },
       { rel: "stylesheet", href: appCss },
     ],

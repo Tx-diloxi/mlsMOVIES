@@ -65,8 +65,18 @@ export function parseTitle(json: string): ProviderDetails {
       seasons?: { season_number?: number; name?: string; episode_count?: number }[];
     };
     const seasons = (d.seasons ?? [])
-      .filter((s) => Number.isInteger(s.season_number) && (s.season_number as number) > 0 && (s.episode_count ?? 0) > 0)
-      .map((s) => ({ base: String(s.season_number), label: s.name || `Saison ${s.season_number}`, kind: "video" as const, langs: [] as string[] }));
+      .filter(
+        (s) =>
+          Number.isInteger(s.season_number) &&
+          (s.season_number as number) > 0 &&
+          (s.episode_count ?? 0) > 0,
+      )
+      .map((s) => ({
+        base: String(s.season_number),
+        label: s.name || `Saison ${s.season_number}`,
+        kind: "video" as const,
+        langs: [] as string[],
+      }));
     return {
       description: d.overview || undefined,
       image: d.poster_path ? `${TMDB}/w500${d.poster_path}` : undefined,
@@ -100,7 +110,11 @@ export function parseStream(json: string, lang: Lang): ProviderStream[] {
     if (!url.search) url.search = "?ff=";
     const href = url.toString();
     const file = url.pathname.toLowerCase();
-    const detected: Lang = /-vf(-|\.)|\/series\/vf\//.test(file) ? "dub" : /-vostfr(-|\.)|\/series\/vostfr\//.test(file) ? "sub" : lang;
+    const detected: Lang = /-vf(-|\.)|\/series\/vf\//.test(file)
+      ? "dub"
+      : /-vostfr(-|\.)|\/series\/vostfr\//.test(file)
+        ? "sub"
+        : lang;
     if (detected !== lang) return [];
     return [{ kind: "mp4", url: href, host: url.hostname, lang }];
   } catch {
@@ -111,7 +125,12 @@ export function parseStream(json: string, lang: Lang): ProviderStream[] {
 async function streamApi(path: string): Promise<string> {
   try {
     const res = await fetch(SITE + path, {
-      headers: { "User-Agent": USER_AGENT, Accept: "application/json", Origin: SITE, Referer: SITE + "/" },
+      headers: {
+        "User-Agent": USER_AGENT,
+        Accept: "application/json",
+        Origin: SITE,
+        Referer: SITE + "/",
+      },
       signal: AbortSignal.timeout(12000),
     });
     return res.ok ? await res.text() : "";
@@ -130,7 +149,9 @@ export const metaflix: Provider = {
   async catalogue(page) {
     if (!Number.isInteger(page) || page < 1) return { items: [], hasMore: false };
     const [m, t] = await Promise.all(
-      ["movie", "tv"].map(async (k) => parseCatalogue(await api(`/api/catalog?kind=${k}&page=${page}&sort=popular&limit=20`))),
+      ["movie", "tv"].map(async (k) =>
+        parseCatalogue(await api(`/api/catalog?kind=${k}&page=${page}&sort=popular&limit=20`)),
+      ),
     );
     const totalPages = Math.max(m.totalPages, t.totalPages);
     return { items: [...m.items, ...t.items], hasMore: page < totalPages, totalPages };
@@ -161,9 +182,10 @@ export const metaflix: Provider = {
   async streams(externalId, seasonBase, episode, lang) {
     const m = ID_RE.exec(externalId);
     if (!m) return [];
-    const path = m[1] === "movie"
-      ? `/api/stream/movie/${m[2]}`
-      : `/api/stream/tv/${m[2]}?season=${Number(seasonBase) || 1}&episode=${Math.max(1, Math.floor(episode))}`;
+    const path =
+      m[1] === "movie"
+        ? `/api/stream/movie/${m[2]}`
+        : `/api/stream/tv/${m[2]}?season=${Number(seasonBase) || 1}&episode=${Math.max(1, Math.floor(episode))}`;
     return parseStream(await streamApi(path), lang);
   },
 };

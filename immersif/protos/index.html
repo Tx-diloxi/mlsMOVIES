@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mlsMOVIES</title>
+    <meta name="description" content="Accueil immersif de mlsMOVIES : les affiches, la une, puis la pellicule des films de la semaine." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Uncial+Antiqua&family=Diplomata&family=Diplomata+SC&family=Menbere:wght@100..700&family=Monoton&family=Sigmar+One&display=swap" />
+    <link rel="stylesheet" href="./proto.css" />
+  </head>
+  <body>
+    <a class="skip" href="#une">Aller à la une</a>
+
+    <header class="chrome">
+      <a class="wordmark" href="http://localhost:8084/" aria-label="mlsMOVIES">mlsMOVIES</a>
+      <nav class="links" aria-label="Navigation principale">
+        <a href="http://localhost:8084/search?q=">Rechercher</a>
+        <a href="http://localhost:8084/tv">TV</a>
+        <a href="http://localhost:8084/library">Suivi</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="ouverture" class="scene scene-open" aria-label="Les affiches de la semaine">
+        <div class="stage" id="stage-open"></div>
+      </section>
+
+      <section id="pellicule" class="scene scene-film" aria-label="À la une, les 20 films">
+        <div class="stage" id="stage-film"></div>
+      </section>
+
+      <!-- Après la pellicule : l'accueil normal, qui défile simplement. -->
+      <div class="home" id="accueil"></div>
+
+      <!-- Mouvement réduit : la même liste, sans défilement mis en scène. -->
+      <section class="all" aria-labelledby="all-title">
+        <h2 id="all-title" class="all-title">À la une</h2>
+        <ul class="all-grid" id="all"></ul>
+      </section>
+    </main>
+
+    <dialog class="trailer" id="trailer" aria-labelledby="trailer-label">
+      <div class="trailer-head">
+        <p class="trailer-label" id="trailer-label">Bande-annonce</p>
+        <button type="button" class="btn btn-ghost" id="trailer-close">Fermer</button>
+      </div>
+      <div class="trailer-frame" id="trailer-frame"></div>
+    </dialog>
+
+    <script type="module" src="./proto.js"></script>
+  </body>
+</html>

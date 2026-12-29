@@ -31,6 +31,12 @@ Les protections anti-robot ne sont pas contournées : un site dont le lecteur d�
 - **Code d'accès** : `/access` demande un code partagé, vérifié côté serveur et mémorisé dans un cookie signé `HttpOnly` (30 jours). Toutes les server functions et les routes `/api/*` l'exigent.
 - **Téléchargement local** : bouton « Télécharger » sur la fiche et le lecteur → `/api/download` choisit le meilleur MP4 direct parmi toutes les sources, gère le `Referer` de l'hébergeur et le relaie en pièce jointe (`Content-Disposition`) vers le dossier Téléchargements du navigateur. Repli automatique sur l'autre langue si aucun MP4 n'est disponible ; les titres uniquement HLS/iframe renvoient un message explicite.
 
+## TMDB (casting, synopsis, bandes-annonces VF)
+
+Les fiches et la une chargent en asynchrone la distribution (photos + rôles), le synopsis, la note, les genres et les bandes-annonces depuis TMDB. Les vidéos sont classées **VF > VOSTFR > VO**. Définissez `TMDB_API_KEY` ou `TMDB_READ_ACCESS_TOKEN` pour l'API officielle ; sans clé, les pages publiques TMDB sont lues via r.jina.ai.
+
+Les notes s'affichent en pastilles comme dans Lume et mlsTV : TMDB et Letterboxd (films) sans clé ; IMDb, Rotten Tomatoes, Metacritic et Trakt avec `MDBLIST_API_KEY`.
+
 ## Code d'accès
 
 ```

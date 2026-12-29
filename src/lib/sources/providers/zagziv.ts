@@ -10,7 +10,14 @@ const SECTIONS = ["films", "series", "animation", "documentaires"] as const;
 const ID_RE = /^(movie|tv)-\d{1,9}$/;
 
 const decode = (s: string) =>
-  s.replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim();
+  s
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .trim();
 
 /** Cartes <article class="carte" data-fiche="movie-123"> d'une page ou d'un fragment `html` de l'API. */
 export function parseCards(html: string): ProviderItem[] {
@@ -25,7 +32,9 @@ export function parseCards(html: string): ProviderItem[] {
     if (!title) continue;
     seen.add(id);
     const img = /<img[^>]*src="([^"]+)"/.exec(body)?.[1];
-    const year = Number(/<span class="carte__bas"><span>((?:19|20)\d{2})<\/span>/.exec(body)?.[1]) || undefined;
+    const year =
+      Number(/<span class="carte__bas"><span>((?:19|20)\d{2})<\/span>/.exec(body)?.[1]) ||
+      undefined;
     out.push({
       externalId: id,
       title,
@@ -53,7 +62,8 @@ export function parseResume(json: string): Resume | null {
   try {
     const d = JSON.parse(json);
     if (!d || typeof d.t !== "string") return null;
-    const abs = (p: unknown) => (typeof p === "string" && p ? new URL(p, ORIGIN + "/").href : undefined);
+    const abs = (p: unknown) =>
+      typeof p === "string" && p ? new URL(p, ORIGIN + "/").href : undefined;
     return {
       title: d.t,
       description: typeof d.o === "string" && d.o ? d.o : undefined,
@@ -71,7 +81,12 @@ export function parseResume(json: string): Resume | null {
 export function seasonsOf(id: string, r: Resume): ProviderDetails["seasons"] {
   if (id.startsWith("movie-")) return [{ base: "film", label: "Film", kind: "video", langs: [] }];
   const n = Math.max(1, r.seasons);
-  return Array.from({ length: n }, (_, i) => ({ base: `s${i + 1}`, label: `Saison ${i + 1}`, kind: "video" as const, langs: [] }));
+  return Array.from({ length: n }, (_, i) => ({
+    base: `s${i + 1}`,
+    label: `Saison ${i + 1}`,
+    kind: "video" as const,
+    langs: [],
+  }));
 }
 
 async function resume(id: string): Promise<Resume> {
@@ -115,13 +130,22 @@ export const zagziv: Provider = {
   async search(query) {
     const q = query.trim().slice(0, 80);
     if (!q) return [];
-    const res = await getText(`${ORIGIN}/recherche?q=${encodeURIComponent(q)}`, ORIGIN + "/", 15000);
+    const res = await getText(
+      `${ORIGIN}/recherche?q=${encodeURIComponent(q)}`,
+      ORIGIN + "/",
+      15000,
+    );
     return parseCards(res.text);
   },
 
   async details(externalId) {
     const r = await resume(externalId);
-    return { description: r.description, image: r.image, banner: r.banner, seasons: seasonsOf(externalId, r) };
+    return {
+      description: r.description,
+      image: r.image,
+      banner: r.banner,
+      seasons: seasonsOf(externalId, r),
+    };
   },
 
   async episodeCount(externalId, _seasonBase) {

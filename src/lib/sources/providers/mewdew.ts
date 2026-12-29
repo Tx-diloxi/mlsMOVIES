@@ -71,11 +71,17 @@ export function toDetails(t: MewTitle): ProviderDetails {
     ? [{ base: "film", label: "Film", kind: "video" as const, langs: [] as string[] }]
     : (t.seasons ?? [])
         .filter((s) => Number.isInteger(s.number))
-        .map((s) => ({ base: String(s.number), label: `Saison ${s.number}`, kind: "video" as const, langs: [] as string[] }));
+        .map((s) => ({
+          base: String(s.number),
+          label: `Saison ${s.number}`,
+          kind: "video" as const,
+          langs: [] as string[],
+        }));
   return {
     description: t.synopsis ?? "",
     image: t.images?.poster ? `https://image.tmdb.org/t/p/w500${t.images.poster}` : undefined,
     banner: t.images?.backdrop ? `https://image.tmdb.org/t/p/w1280${t.images.backdrop}` : undefined,
+    tmdbId: Number.isInteger(t.tmdbId) ? t.tmdbId : undefined,
     seasons,
   };
 }
@@ -161,8 +167,15 @@ export const mewdew: Provider = {
   async catalogue(page) {
     const all = await loadCatalog();
     const start = (Math.max(1, page) - 1) * PAGE_SIZE;
-    const items = all.slice(start, start + PAGE_SIZE).map(toItem).filter((i): i is ProviderItem => !!i);
-    return { items, hasMore: start + PAGE_SIZE < all.length, totalPages: Math.ceil(all.length / PAGE_SIZE) };
+    const items = all
+      .slice(start, start + PAGE_SIZE)
+      .map(toItem)
+      .filter((i): i is ProviderItem => !!i);
+    return {
+      items,
+      hasMore: start + PAGE_SIZE < all.length,
+      totalPages: Math.ceil(all.length / PAGE_SIZE),
+    };
   },
 
   async search(query) {

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Compass,
   Heart,
@@ -38,7 +39,7 @@ function Logo({ className }: { className?: string }) {
       aria-label="mlsMOVIES, accueil"
       className={cn("wordmark flex min-h-11 items-center rounded-full", className)}
     >
-      <Wordmark className="h-6 w-auto" />
+      <Wordmark className="h-7 w-auto" />
     </Link>
   );
 }
@@ -57,23 +58,23 @@ function HeaderSearch() {
   };
   return (
     <form onSubmit={submit} role="search" className="relative">
-      <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted" />
+      <Search className="pointer-events-none absolute top-1/2 left-4 z-10 size-[18px] -translate-y-1/2 text-fg/70" />
       <input
         type="search"
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        placeholder="Rechercher un film, une série, un anime…"
+        placeholder="Un titre, un acteur…"
         aria-label="Rechercher un titre"
-        className="h-11 w-full rounded-full bg-fill pr-16 pl-11 text-[15px] text-fg shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] transition-[background-color,box-shadow] duration-[var(--motion-quick)] outline-none placeholder:text-muted hover:bg-fill-hover focus-visible:ring-2 focus-visible:ring-accent/70"
+        className="h-11 w-full rounded-full bg-fill pr-16 pl-11 text-[15px] text-fg shadow-[inset_0_0_0_1px_var(--color-border)] backdrop-blur-md transition-[background-color,box-shadow] duration-[var(--motion-quick)] outline-none placeholder:text-muted hover:bg-fill-hover focus-visible:ring-2 focus-visible:ring-accent/70"
       />
-      <kbd className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 rounded-xs bg-fill px-1.5 py-0.5 font-mono text-[12px] text-muted">
+      <kbd className="pointer-events-none absolute top-1/2 right-3.5 z-10 -translate-y-1/2 rounded-xs bg-fill px-1.5 py-0.5 font-mono text-[11px] text-muted">
         {shortcut}
       </kbd>
     </form>
   );
 }
 
-/** Bureau : wordmark et recherche en haut, navigation dans un dock centré en bas. Plus de colonne latérale. */
+/** Bureau : wordmark et recherche en haut, navigation dans un dock centré en bas. */
 export function DesktopChrome() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const favoriteCount = useLibraryStore((s) => Object.keys(s.favorites).length);
@@ -85,8 +86,8 @@ export function DesktopChrome() {
       <header
         data-chrome
         className={cn(
-          "fixed inset-x-0 top-0 z-40 hidden h-20 items-center justify-between gap-6 px-[var(--gutter)] transition-colors duration-[var(--motion-fast)] md:flex",
-          scrolled ? "bg-bg shadow-[var(--shadow-border)]" : "",
+          "fixed inset-x-0 top-0 z-40 hidden h-20 items-center justify-between gap-6 px-[var(--gutter)] transition-[background-color,color,box-shadow] duration-[var(--motion-fast)] md:flex",
+          scrolled ? "glass" : "bg-gradient-to-b from-black/45 to-transparent",
           overMedia && "text-white [&_.wordmark]:text-white",
         )}
       >
@@ -98,7 +99,11 @@ export function DesktopChrome() {
           <Link
             to="/library"
             aria-label={`Favoris, ${favoriteCount} titres`}
-            className="flex h-11 items-center gap-2 rounded-full bg-fill px-4 text-[15px] font-medium transition-colors hover:bg-fill-hover"
+            className={buttonVariants({
+              variant: "subtle",
+              size: "sm",
+              className: "backdrop-blur-md",
+            })}
           >
             <Heart className="size-[18px] fill-accent text-accent" />
             <span className="tabular-nums">{favoriteCount}</span>
@@ -109,7 +114,7 @@ export function DesktopChrome() {
       <nav
         data-chrome
         aria-label="Navigation principale"
-        className="fixed bottom-6 left-1/2 z-40 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-elevated p-1.5 shadow-[var(--shadow-border),0_12px_32px_rgba(0,0,0,0.45)] md:flex"
+        className="glass-strong fixed bottom-6 left-1/2 z-40 hidden -translate-x-1/2 items-center gap-1 rounded-full p-1.5 md:flex"
       >
         {NAV.map(({ to, label, icon: Icon }) => {
           const active = isActive(pathname, to);
@@ -119,8 +124,8 @@ export function DesktopChrome() {
               to={to}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex h-12 items-center gap-2 rounded-full px-5 text-[15px] font-medium transition-colors duration-[var(--motion-quick)]",
-                active ? "bg-accent text-accent-fg" : "text-fg/80 hover:bg-fill-soft hover:text-fg",
+                "relative flex h-11 items-center gap-2 rounded-full px-5 text-[15px] font-medium transition-[background-color,color] duration-[var(--motion-quick)]",
+                active ? "bg-fill-hover text-fg" : "text-fg/65 hover:bg-fill hover:text-fg",
               )}
             >
               <Icon className="size-5" strokeWidth={1.9} />
@@ -148,8 +153,8 @@ export function MobileHeader() {
     <header
       data-chrome
       className={cn(
-        "sticky top-0 z-30 flex h-[calc(var(--nav-h)+env(safe-area-inset-top))] shrink-0 items-center justify-between px-[var(--gutter)] pt-[env(safe-area-inset-top)] transition-[background-color] duration-[var(--motion-fast)] md:hidden",
-        scrolled && "bg-bg/90",
+        "sticky top-0 z-30 flex h-[calc(var(--nav-h)+env(safe-area-inset-top))] shrink-0 items-center justify-between px-[var(--gutter)] pt-[env(safe-area-inset-top)] transition-[background-color,color] duration-[var(--motion-fast)] md:hidden",
+        scrolled ? "glass" : "bg-transparent",
         overMedia && "text-white [&_.wordmark]:text-white",
       )}
     >
@@ -175,7 +180,7 @@ export function MobileNav() {
     <nav
       data-chrome
       aria-label="Navigation principale"
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 grid h-16 grid-cols-[repeat(5,minmax(0,1fr))] rounded-full bg-elevated p-1 shadow-[var(--shadow-border)] md:hidden"
+      className="glass-strong fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 grid h-16 grid-cols-[repeat(5,minmax(0,1fr))] rounded-full p-1 md:hidden"
     >
       {NAV.map(({ to, label, icon: Icon }, i) => (
         <Link
@@ -183,13 +188,11 @@ export function MobileNav() {
           to={to}
           aria-current={i === active ? "page" : undefined}
           className={cn(
-            "flex flex-col items-center justify-center gap-1 rounded-full text-[12px] font-medium transition-colors duration-[var(--motion-quick)]",
+            "relative flex flex-col items-center justify-center gap-1 rounded-full text-[11px] font-medium transition-colors duration-[var(--motion-quick)]",
             i === active ? "bg-fill text-accent" : "text-muted",
           )}
         >
-          <span className="relative">
-            <Icon className="size-6" strokeWidth={1.8} />
-          </span>
+          <Icon className="size-[22px]" strokeWidth={1.8} />
           {label}
         </Link>
       ))}

@@ -77,7 +77,10 @@ function StatusPage() {
       ) : (
         <ul className="bg-elevated divide-y divide-white/10 rounded-xl">
           {sources.data?.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+            <li
+              key={s.id}
+              className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
+            >
               <span className="flex items-center gap-2">
                 <span aria-hidden>{s.ok === false ? "✗" : s.ok ? "✓" : "·"}</span>
                 <a
@@ -88,9 +91,7 @@ function StatusPage() {
                 >
                   {sourceName(s.id)}
                 </a>
-                {s.metadataOnly ? (
-                  <span className="text-muted text-xs">catalogue seul</span>
-                ) : null}
+                {s.metadataOnly ? <span className="text-muted text-xs">catalogue seul</span> : null}
                 {!s.enabled ? <span className="text-muted text-xs">désactivé</span> : null}
               </span>
               <span className="text-muted text-xs">

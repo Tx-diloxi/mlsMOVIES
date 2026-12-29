@@ -1,6 +1,16 @@
 export const SITE = "https://anime-sama.tv";
-interface AnimeCard { slug: string; title: string; image: string; banner: string }
-interface Season { base: string; label: string; langs: string[]; kind?: "anime" | "scan" }
+interface AnimeCard {
+  slug: string;
+  title: string;
+  image: string;
+  banner: string;
+}
+interface Season {
+  base: string;
+  label: string;
+  langs: string[];
+  kind?: "anime" | "scan";
+}
 
 // Parseurs purs (HTML/JS de la source → données) : aucun réseau, donc testables sur fixtures.
 // Si la source change de structure, ce sont ces fonctions qui cassent en premier.
@@ -259,4 +269,3 @@ export function parseSendvidSource(html: string): string | null {
     html.match(/content=["']([^"']+\.mp4[^"']*)["'][^>]*property=["']og:video/i);
   return m ? absolute(m[1].replace(/&amp;/g, "&"), "https://sendvid.com") : null;
 }
-

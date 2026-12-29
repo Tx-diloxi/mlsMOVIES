@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { FastForward, PictureInPicture2 } from "lucide-react";
 import type Hls from "hls.js";
 import { useLibraryStore } from "@/lib/anime/library-store";
@@ -201,7 +202,7 @@ export function VideoPlayer({
         title={source.host}
         allow="autoplay; fullscreen; picture-in-picture"
         allowFullScreen
-        className="aspect-video w-full rounded-panel bg-black shadow-[0_24px_64px_-16px_rgba(0,0,0,0.9)] max-md:rounded-none"
+        className="aspect-video w-full rounded-panel bg-black max-md:rounded-none"
       />
     );
   }
@@ -225,13 +226,17 @@ export function VideoPlayer({
           controls
           autoPlay
           playsInline
-          className="aspect-video w-full rounded-panel bg-black shadow-[0_24px_64px_-16px_rgba(0,0,0,0.9)] max-md:rounded-none"
+          className="aspect-video w-full rounded-panel bg-black max-md:rounded-none"
         />
         {introWindow ? (
           <button
             type="button"
             onClick={skipIntro}
-            className="surface absolute right-4 bottom-16 flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium text-fg transition-transform duration-[var(--motion-quick)] active:scale-[0.96] max-md:bottom-14"
+            className={buttonVariants({
+              variant: "soft",
+              size: "sm",
+              className: "absolute right-4 bottom-16 max-md:bottom-14",
+            })}
           >
             <FastForward className="size-4" />
             Passer le générique

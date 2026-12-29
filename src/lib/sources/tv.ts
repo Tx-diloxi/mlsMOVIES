@@ -19,19 +19,54 @@ export interface TvStatus {
 }
 
 export const DEFAULT_PLAYLISTS = [
-  { id: "iptv-fr", name: "iptv-org · France", url: "https://iptv-org.github.io/iptv/countries/fr.m3u" },
-  { id: "iptv-fra", name: "iptv-org · Français", url: "https://iptv-org.github.io/iptv/languages/fra.m3u" },
-  { id: "freetv-fr", name: "Free-TV · France", url: "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_france.m3u8" },
+  {
+    id: "iptv-fr",
+    name: "iptv-org · France",
+    url: "https://iptv-org.github.io/iptv/countries/fr.m3u",
+  },
+  {
+    id: "iptv-fra",
+    name: "iptv-org · Français",
+    url: "https://iptv-org.github.io/iptv/languages/fra.m3u",
+  },
+  {
+    id: "freetv-fr",
+    name: "Free-TV · France",
+    url: "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_france.m3u8",
+  },
 ];
 
 const CATEGORY_FR: Record<string, string> = {
-  general: "Généraliste", entertainment: "Divertissement", news: "Infos", sports: "Sport", sport: "Sport",
-  kids: "Jeunesse", movies: "Films", music: "Musique", documentary: "Documentaires", culture: "Culture",
-  series: "Séries", animation: "Animation", religious: "Religion", lifestyle: "Lifestyle",
-  education: "Éducation", science: "Sciences", weather: "Météo", shop: "Boutique", cooking: "Cuisine",
-  comedy: "Humour", business: "Économie", travel: "Voyage", outdoor: "Nature", family: "Famille",
-  classic: "Classiques", public: "Service public", legislative: "Politique", relax: "Détente",
-  interactive: "Interactif", auto: "Auto",
+  general: "Généraliste",
+  entertainment: "Divertissement",
+  news: "Infos",
+  sports: "Sport",
+  sport: "Sport",
+  kids: "Jeunesse",
+  movies: "Films",
+  music: "Musique",
+  documentary: "Documentaires",
+  culture: "Culture",
+  series: "Séries",
+  animation: "Animation",
+  religious: "Religion",
+  lifestyle: "Lifestyle",
+  education: "Éducation",
+  science: "Sciences",
+  weather: "Météo",
+  shop: "Boutique",
+  cooking: "Cuisine",
+  comedy: "Humour",
+  business: "Économie",
+  travel: "Voyage",
+  outdoor: "Nature",
+  family: "Famille",
+  classic: "Classiques",
+  public: "Service public",
+  legislative: "Politique",
+  relax: "Détente",
+  interactive: "Interactif",
+  auto: "Auto",
 };
 
 export function categoryOf(raw?: string): string {
@@ -92,14 +127,20 @@ export async function getTv(): Promise<TvData> {
           );
           if (!res.ok) return { pl, channels: [] as ParsedChannel[], error: `HTTP ${res.status}` };
           const parsed = parseM3u((await res.text()).slice(0, 8_000_000));
-          return { pl, channels: parsed, error: parsed.length ? undefined : "Aucune chaîne lisible" };
+          return {
+            pl,
+            channels: parsed,
+            error: parsed.length ? undefined : "Aucune chaîne lisible",
+          };
         } catch (e) {
           return { pl, channels: [] as ParsedChannel[], error: (e as Error).message.slice(0, 120) };
         }
       }),
     );
     // L'ordre des playlists fait foi : une même chaîne n'est prise qu'une fois.
-    const channels = [...new Map(settled.flatMap((s) => s.channels).map((c) => [c.url, c])).values()];
+    const channels = [
+      ...new Map(settled.flatMap((s) => s.channels).map((c) => [c.url, c])).values(),
+    ];
     return {
       channels,
       categories: [...new Set(channels.map((c) => c.group ?? "Autres"))].sort((a, b) =>

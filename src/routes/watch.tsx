@@ -17,7 +17,9 @@ import { cn } from "@/lib/utils";
 import type { Episode, Lang } from "@/lib/anime/types";
 
 export const Route = createFileRoute("/watch")({
-  validateSearch: (search: Record<string, unknown>): { id: string; lang?: Lang; title?: string } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { id: string; lang?: Lang; title?: string } => ({
     id: typeof search.id === "string" ? search.id : "",
     lang: search.lang === "dub" ? "dub" : search.lang === "sub" ? "sub" : undefined,
     title: typeof search.title === "string" ? search.title : undefined,
@@ -44,9 +46,7 @@ function WatchPage() {
     titleData?.seasons.find((s) => s.base === parsed?.base && s.kind !== "scan") ??
     titleData?.seasons.find((s) => s.kind !== "scan");
 
-  const langs = season?.langs.length
-    ? season.langs
-    : ["sub", "dub"];
+  const langs = season?.langs.length ? season.langs : ["sub", "dub"];
   const available = {
     sub: langs.some((l) => /^(sub|vostfr|vo)$/i.test(l)),
     dub: langs.some((l) => /^(dub|vf|vf1|vf2)$/i.test(l)),
@@ -71,7 +71,11 @@ function WatchPage() {
   }, [parsed, season, available.sub, available.dub]);
 
   const list = useMemo(
-    () => episodes.map((ep) => ({ ...ep, id: makeEpisodeId(parsed!.slug, season!.base, lang === "dub" ? "vf" : "vostfr", ep.number) })),
+    () =>
+      episodes.map((ep) => ({
+        ...ep,
+        id: makeEpisodeId(parsed!.slug, season!.base, lang === "dub" ? "vf" : "vostfr", ep.number),
+      })),
     [episodes, parsed, season, lang],
   );
 
@@ -99,7 +103,10 @@ function WatchPage() {
   useEffect(() => {
     if (!parsed || !streams.data?.length) return;
     const remembered = useLibraryStore.getState().sources[parsed.slug];
-    const preferred = streams.data.findIndex((src) => src.providerName === remembered || src.host === remembered || src.label === remembered);
+    const preferred = streams.data.findIndex(
+      (src) =>
+        src.providerName === remembered || src.host === remembered || src.label === remembered,
+    );
     if (preferred > 0) setPick(preferred);
   }, [streams.data, parsed]);
 
@@ -223,7 +230,9 @@ function WatchPage() {
         ) : null}
 
         <div className="px-4 py-5 md:px-0">
-          <p className="text-[14px] font-medium text-muted">{active?.label ?? active?.host ?? " "}</p>
+          <p className="text-[14px] font-medium text-muted">
+            {active?.label ?? active?.host ?? " "}
+          </p>
           {sources.length > 1 ? (
             <label className="mt-2 flex max-w-full items-center gap-2 text-[14px] text-muted">
               Source
@@ -295,10 +304,7 @@ function WatchPage() {
               }}
             />
             <Button asChild variant="subtle">
-              <a
-                href={downloadHref(parsed.slug, parsed.base, parsed.index, lang, title)}
-                download
-              >
+              <a href={downloadHref(parsed.slug, parsed.base, parsed.index, lang, title)} download>
                 <Download className="size-4" />
                 Télécharger
               </a>

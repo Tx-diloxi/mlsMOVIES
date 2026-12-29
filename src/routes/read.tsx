@@ -20,7 +20,12 @@ import { cn, isTyping } from "@/lib/utils";
 
 export const Route = createFileRoute("/read")({
   validateSearch: (search: Record<string, unknown>) => ({
-    id: typeof search.id === "string" ? search.id : typeof search.slug === "string" ? search.slug : "",
+    id:
+      typeof search.id === "string"
+        ? search.id
+        : typeof search.slug === "string"
+          ? search.slug
+          : "",
     base: typeof search.base === "string" ? search.base : "scan",
     chapter: Number.isInteger(Number(search.chapter)) ? Number(search.chapter) : 1,
   }),
@@ -28,9 +33,7 @@ export const Route = createFileRoute("/read")({
 });
 
 const pageUrl = (template: string | undefined, chapter: number, page: number) =>
-  template
-    ? template.replace("{c}", String(chapter)).replace("{n}", String(page))
-    : "";
+  template ? template.replace("{c}", String(chapter)).replace("{n}", String(page)) : "";
 
 /** Lecteur de scans : planches en défilement vertical, chapitre précédent et suivant. */
 function ReadPage() {

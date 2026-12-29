@@ -8,13 +8,15 @@ import { LampionDefs } from "@/components/lampion";
 import { ThemeSync } from "@/components/theme-sync";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { useSettingsStore } from "@/lib/settings-store";
+import { cn } from "@/lib/utils";
 
 /**
- * Coque d'app : barre latérale flottante, contenu qui défile avec la page,
- * barre de reprise flottante.
+ * Coque d'app : barre supérieure en verre, dock flottant, contenu qui défile avec la page,
+ * barre de reprise flottante. La page d'accès s'affiche sans chrome.
  */
 export function AppShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const bare = pathname === "/access";
 
   useEffect(() => {
     void useLibraryStore.persist.rehydrate();
@@ -34,21 +36,30 @@ export function AppShell() {
     <div className="relative min-h-[100dvh] bg-bg text-fg">
       <LampionDefs />
       <ThemeSync />
-      <DesktopChrome />
+      {bare ? null : <DesktopChrome />}
       <div className="relative z-[1] flex min-h-[100dvh] min-w-0 flex-col">
-        <MobileHeader />
-        <HealthBanner />
+        {bare ? null : <MobileHeader />}
+        {bare ? null : <HealthBanner />}
         {/* Clé sur le chemin : chaque page apparaît en fondu. */}
         <main
           key={pathname}
-          className="page-in page-view min-w-0 flex-1 pb-32 max-md:pb-[calc(var(--dock-h)+32px)] md:pt-[var(--chrome-h)] md:has-[[data-bleed]]:pt-0"
+          className={cn(
+            "page-view min-w-0 flex-1",
+            bare
+              ? ""
+              : "page-in pb-32 max-md:pb-[calc(var(--dock-h)+32px)] md:pt-[var(--chrome-h)] md:has-[[data-bleed]]:pt-0",
+          )}
         >
           <Outlet />
         </main>
       </div>
-      <MobileNav />
-      <ResumeBar />
-      <CommandPalette />
+      {bare ? null : (
+        <>
+          <MobileNav />
+          <ResumeBar />
+          <CommandPalette />
+        </>
+      )}
     </div>
   );
 }

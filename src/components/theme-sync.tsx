@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { isValidFontUrl, resolveTheme, useSettingsStore } from "@/lib/settings-store";
 
-const THEME_COLORS = { dark: "#0e0e0f", light: "#f5f4f2" } as const;
+const THEME_COLORS = { dark: "#020203", light: "#f2f2f4" } as const;
 const CUSTOM_STYLE_ID = "mlsmovies-custom-title-font";
 
 /** Applique le thème, la police des titres et suit l'appareil en mode « Auto ». */

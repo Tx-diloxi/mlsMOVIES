@@ -6,7 +6,8 @@ export const Route = createFileRoute("/api/health")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        if (!hasRequestAccess(request)) return Response.json({ error: "Accès requis" }, { status: 401 });
+        if (!hasRequestAccess(request))
+          return Response.json({ error: "Accès requis" }, { status: 401 });
         const { getHealth } = await import("@/lib/anime/health.server");
         const report = await getHealth(true);
         return Response.json(report, {

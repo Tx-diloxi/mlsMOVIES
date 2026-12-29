@@ -1,5 +1,12 @@
 import { getText } from "../http";
-import type { Lang, Provider, ProviderDetails, ProviderItem, ProviderSeason, ProviderStream } from "./types";
+import type {
+  Lang,
+  Provider,
+  ProviderDetails,
+  ProviderItem,
+  ProviderSeason,
+  ProviderStream,
+} from "./types";
 
 const ORIGIN = "https://www.cpasmieux.is";
 const ID_RE = /^\d+-[a-z0-9-]{1,150}$/i;
@@ -50,19 +57,31 @@ export interface Page {
 }
 
 export function parsePage(html: string): Page {
-  const title = decode(/<h1 class="kino-h">([^<]*?)(?: en Streaming)?<\/h1>/i.exec(html)?.[1] ?? "");
-  const descBlock = /<p class="full-desc">[\s\S]*?<\/p>\s*<p><span>([\s\S]*?)<\/span>/.exec(html)?.[1] ?? "";
+  const title = decode(
+    /<h1 class="kino-h">([^<]*?)(?: en Streaming)?<\/h1>/i.exec(html)?.[1] ?? "",
+  );
+  const descBlock =
+    /<p class="full-desc">[\s\S]*?<\/p>\s*<p><span>([\s\S]*?)<\/span>/.exec(html)?.[1] ?? "";
   const description = decode(descBlock.replace(/<[^>]+>/g, ""));
   const image = abs(/class="full-poster[^"]*">\s*<img src="([^"]+)"/.exec(html)?.[1]);
   const year = Number(/Date de sortie:<\/span>\s*((?:19|20)\d{2})/.exec(html)?.[1]) || undefined;
 
   const seasons: Page["seasons"] = [];
-  const seasonsBlock = /Sélectionner une saison[\s\S]*?(?=<div class="smart-text|<div class="seasons"|$)/.exec(html)?.[0] ?? "";
-  for (const m of seasonsBlock.matchAll(/<a href="\/(\d+-[a-z0-9-]+)\.html"[^>]*>[\s\S]*?<figcaption>([^<]*)<\/figcaption>/gi)) {
+  const seasonsBlock =
+    /Sélectionner une saison[\s\S]*?(?=<div class="smart-text|<div class="seasons"|$)/.exec(
+      html,
+    )?.[0] ?? "";
+  for (const m of seasonsBlock.matchAll(
+    /<a href="\/(\d+-[a-z0-9-]+)\.html"[^>]*>[\s\S]*?<figcaption>([^<]*)<\/figcaption>/gi,
+  )) {
     seasons.push({ base: m[1], label: decode(m[2]).replace(/^./, (c) => c.toUpperCase()) });
   }
 
-  const episodes = [...new Set([...html.matchAll(/href="\/\d+-[a-z0-9-]+-episode-(\d+)\.html"/gi)].map((m) => Number(m[1])))].sort((a, b) => a - b);
+  const episodes = [
+    ...new Set(
+      [...html.matchAll(/href="\/\d+-[a-z0-9-]+-episode-(\d+)\.html"/gi)].map((m) => Number(m[1])),
+    ),
+  ].sort((a, b) => a - b);
 
   const players: Page["players"] = [];
   for (const m of html.matchAll(/class="lien[^"]*"\s+data-url="(https:\/\/[^"]+)"/g)) {
@@ -114,7 +133,12 @@ export const cpasmieux: Provider = {
     const d = parsePage(html);
     let seasons: ProviderSeason[];
     if (isSeriesPage(html) && d.seasons.length) {
-      seasons = d.seasons.map((s) => ({ base: s.base, label: s.label, kind: "video" as const, langs: [] }));
+      seasons = d.seasons.map((s) => ({
+        base: s.base,
+        label: s.label,
+        kind: "video" as const,
+        langs: [],
+      }));
     } else if (isSeriesPage(html) || d.episodes.length) {
       seasons = [{ base: externalId, label: "Saison", kind: "video", langs: [] }];
     } else {
@@ -142,6 +166,11 @@ export const cpasmieux: Provider = {
     }
     const d = parsePage(await page(path));
     // La langue n'est pas exposée par lien : on renvoie la langue demandée.
-    return d.players.map((p): ProviderStream => ({ kind: "iframe", url: p.url, host: p.host, lang }));
+    return d.players.map((p): ProviderStream => ({
+      kind: "iframe",
+      url: p.url,
+      host: p.host,
+      lang,
+    }));
   },
 };

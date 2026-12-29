@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Search as SearchIcon } from "lucide-react";
+import { ChevronDown, Search as SearchIcon, Tv as TvIcon, X } from "lucide-react";
 import { AnimeCard } from "@/components/anime-card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchCatalogue, fetchSearch, fetchTv } from "@/lib/anime/functions";
@@ -12,6 +12,9 @@ import { MOODS, MoodTiles } from "@/components/mood-tiles";
 import { EmptyState, LampionLoading } from "@/components/empty-state";
 import { useDebounced } from "@/lib/use-debounced";
 import { SOURCE_LIST } from "@/lib/anime/sources";
+import { usePeopleSearch } from "@/lib/anime/use-tmdb";
+import { PersonTile } from "@/components/person-tile";
+import { cn } from "@/lib/utils";
 import type { CatalogueType } from "@/lib/anime/types";
 
 export const Route = createFileRoute("/search")({
@@ -21,7 +24,8 @@ export const Route = createFileRoute("/search")({
   component: SearchPage,
 });
 
-const GRID = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-7";
+const GRID =
+  "stagger grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]";
 
 const KINDS: { value: CatalogueType; api?: "movie" | "series" | "anime" | "scan" }[] = [
   { value: "Film", api: "movie" },
@@ -41,6 +45,7 @@ function SearchPage() {
   const [genre, setGenre] = useState("");
   const [type, setType] = useState<CatalogueType | "">("");
   const [source, setSource] = useState<string>("all");
+  const [sourcesOpen, setSourcesOpen] = useState(false);
   const debounced = useDebounced(query, 400);
   const searching = debounced.trim().length > 1;
   const apiKind = KINDS.find((k) => k.value === type)?.api;
@@ -74,6 +79,12 @@ function SearchPage() {
     staleTime: 10 * 60_000,
   });
 
+  // Recherche par acteur : « DiCaprio » trouve la personne, sa page donne ses films.
+  const people = usePeopleSearch(
+    type === "" || type === "Film" || type === "Série" ? debounced : "",
+  );
+  const sourceName = SOURCE_LIST.find((s) => s.id === source)?.name;
+
   const tv = useQuery({
     queryKey: ["tv"],
     queryFn: () => fetchTv(),
@@ -82,36 +93,81 @@ function SearchPage() {
   });
   const tvItems = (tv.data?.channels ?? [])
     .filter((c) => !genre || (c.group ?? "").toLowerCase().includes(genre.toLowerCase()))
-    .filter((c) => !debounced.trim() || c.name.toLowerCase().includes(debounced.trim().toLowerCase()));
+    .filter(
+      (c) => !debounced.trim() || c.name.toLowerCase().includes(debounced.trim().toLowerCase()),
+    );
 
   return (
     <div className="px-[var(--gutter)] pt-6 pb-16 max-md:pt-2">
-      <h1 className="display-title mb-10">Explorer</h1>
-      <div className="relative">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-5 z-[1] size-[22px] -translate-y-1/2 text-muted" />
-        <Input
+      <header className="mb-8 max-w-2xl">
+        <h1 className="display-title">Explorer</h1>
+        <p className="mt-3 text-[16px] text-muted md:text-[17px]">
+          Films, séries, animes, chaînes et acteurs
+        </p>
+      </header>
+
+      <div className="glass-strong relative flex h-16 items-center gap-3 rounded-full pr-3 pl-5 transition-[box-shadow] focus-within:ring-2 focus-within:ring-accent/70 sm:h-[68px] sm:pl-6">
+        <SearchIcon className="pointer-events-none size-[22px] shrink-0 text-accent" />
+        <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Rechercher un film, une série, un anime, une chaîne…"
-          className="h-20 rounded-none border-0 border-b-2 border-fg/25 bg-transparent pl-14 text-[clamp(1.5rem,3vw,2.5rem)] shadow-none focus-visible:border-accent focus-visible:ring-0"
+          placeholder="Un titre, un acteur, une chaîne"
+          aria-label="Rechercher un titre"
           ref={inputRef}
+          className="h-full min-w-0 flex-1 border-0 bg-transparent text-[17px] text-fg outline-none placeholder:text-muted sm:text-[19px]"
         />
+        {query ? (
+          <button
+            type="button"
+            aria-label="Effacer la recherche"
+            onClick={() => {
+              setQuery("");
+              inputRef.current?.focus();
+            }}
+            className={buttonVariants({ variant: "subtle", size: "icon", className: "shrink-0" })}
+          >
+            <X className="size-[18px]" />
+          </button>
+        ) : null}
       </div>
 
-      <FilterRow label="Type">
-        <Chip active={type === ""} onClick={() => setType("")}>
-          Tout
-        </Chip>
-        {KINDS.map((k) => (
-          <Chip key={k.value} active={type === k.value} onClick={() => setType(k.value)}>
-            {k.value}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Type">
+          <Chip active={type === ""} onClick={() => setType("")}>
+            Tout
           </Chip>
-        ))}
-      </FilterRow>
-
-      <div className="mt-3 flex items-start gap-2 overflow-x-auto pb-1">
-        <span className="w-14 shrink-0 pt-2 text-[14px] font-medium text-muted">Source</span>
-        <div className="flex items-center gap-2">
+          {KINDS.map((k) => (
+            <Chip key={k.value} active={type === k.value} onClick={() => setType(k.value)}>
+              {k.value}
+            </Chip>
+          ))}
+        </div>
+        {type !== "TV" ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={sourcesOpen}
+            aria-controls="sources-panel"
+            onClick={() => setSourcesOpen((v) => !v)}
+            className="text-muted hover:text-fg"
+          >
+            Sources{source !== "all" && sourceName ? ` · ${sourceName}` : ""}
+            <ChevronDown
+              className={cn(
+                "size-4 transition-transform duration-[var(--motion-quick)]",
+                sourcesOpen && "rotate-180",
+              )}
+            />
+          </Button>
+        ) : null}
+      </div>
+      {sourcesOpen && type !== "TV" ? (
+        <div
+          id="sources-panel"
+          className="mt-3 flex flex-wrap gap-2"
+          role="group"
+          aria-label="Source"
+        >
           <Chip active={source === "all"} onClick={() => setSource("all")}>
             Toutes
           </Chip>
@@ -121,31 +177,41 @@ function SearchPage() {
             </Chip>
           ))}
         </div>
-      </div>
+      ) : null}
 
       {type === "TV" ? (
-        <div className="mt-10">
-          <h2 className="mb-4 section-title">Chaînes en direct</h2>
+        <div className="mt-12">
+          <h2 className="section-title mb-5">Chaînes en direct</h2>
           {tv.isLoading ? <GridSkeleton /> : null}
           {tvItems.length ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
-              {tvItems.map((c) => (
-                <Button
+            <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(184px,1fr))] gap-3">
+              {tvItems.map((c, i) => (
+                <Link
                   key={c.url}
-                  asChild
-                  variant="subtle"
-                  className="h-auto min-h-20 justify-start px-4 py-3"
+                  to="/tv"
+                  search={{ url: c.url }}
+                  style={{ "--i": i } as React.CSSProperties}
+                  className="card-soft group flex min-h-[84px] items-center gap-3.5 px-4 py-3"
                 >
-                  <Link to="/tv" search={{ url: c.url }}>
+                  <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-sm bg-fill">
                     {c.logo ? (
-                      <img src={c.logo} alt="" className="h-8 w-12 object-contain" loading="lazy" />
-                    ) : null}
-                    <span className="text-left">
-                      <span className="block truncate font-medium">{c.name}</span>
-                      <span className="block truncate text-xs text-muted">{c.group}</span>
+                      <img
+                        src={c.logo}
+                        alt=""
+                        className="channel-logo max-h-9 max-w-12 object-contain"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <TvIcon className="size-5 text-accent" />
+                    )}
+                  </span>
+                  <span className="min-w-0 text-left">
+                    <span className="block truncate text-[15px] font-medium group-hover:text-accent">
+                      {c.name}
                     </span>
-                  </Link>
-                </Button>
+                    <span className="block truncate text-[13px] text-muted">{c.group}</span>
+                  </span>
+                </Link>
               ))}
             </div>
           ) : !tv.isLoading ? (
@@ -155,7 +221,33 @@ function SearchPage() {
           ) : null}
         </div>
       ) : searching ? (
-        <div className="mt-10">
+        <div className="mt-12">
+          {people.data?.length ? (
+            <section aria-labelledby="people-title" className="mb-12">
+              <h2 id="people-title" className="section-title mb-5">
+                Personnes
+              </h2>
+              <ul className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-2 [scrollbar-width:none] sm:gap-7 [&::-webkit-scrollbar]:hidden">
+                {people.data.map((person) => (
+                  <PersonTile
+                    key={person.id}
+                    id={person.id}
+                    name={person.name}
+                    photo={person.photo}
+                    subtitle={
+                      person.knownFor.length
+                        ? person.knownFor
+                            .slice(0, 2)
+                            .map((k) => k.title)
+                            .join(", ")
+                        : person.department
+                    }
+                  />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          <h2 className="section-title mb-5">Titres</h2>
           {results.isFetching ? (
             <>
               <LampionLoading />
@@ -163,14 +255,19 @@ function SearchPage() {
             </>
           ) : null}
           {results.isError && !results.data?.length ? (
-            <EmptyState label="Lampion, triste, la recherche a échoué" title="La recherche a échoué">
+            <EmptyState
+              label="Lampion, triste, la recherche a échoué"
+              title="La recherche a échoué"
+            >
               Réessaie dans un instant.
             </EmptyState>
           ) : null}
           {!results.isFetching && results.data?.length ? (
             <div className={GRID}>
-              {results.data.map((anime) => (
-                <AnimeCard key={anime.slug} anime={anime} fluid />
+              {results.data.map((anime, i) => (
+                <div key={anime.slug} style={{ "--i": i } as React.CSSProperties}>
+                  <AnimeCard anime={anime} fluid />
+                </div>
               ))}
             </div>
           ) : !results.isFetching && !results.isError ? (
@@ -180,11 +277,11 @@ function SearchPage() {
           ) : null}
         </div>
       ) : (
-        <div className="mt-10">
-          <h2 className="mb-4 section-title">Parcourir par ambiance</h2>
+        <div className="mt-12">
+          <h2 className="section-title mb-5">Ambiances</h2>
           <MoodTiles active={genre} onPick={setGenre} />
-          <h2 className="mt-14 mb-5 section-title">
-            {genre ? (MOODS.find((m) => m.genre === genre)?.label ?? genre) : "Catalogue"}
+          <h2 className="section-title mt-14 mb-5">
+            {genre ? (MOODS.find((m) => m.genre === genre)?.label ?? genre) : "Tout le catalogue"}
           </h2>
           {catalogue.isLoading ? (
             <>
@@ -193,7 +290,10 @@ function SearchPage() {
             </>
           ) : null}
           {catalogue.isError ? (
-            <EmptyState label="Lampion, triste, n'arrive pas à charger" title="Catalogue injoignable">
+            <EmptyState
+              label="Lampion, triste, n'arrive pas à charger"
+              title="Catalogue injoignable"
+            >
               Impossible de charger le catalogue pour le moment.
             </EmptyState>
           ) : null}
@@ -205,8 +305,10 @@ function SearchPage() {
           <div className={GRID}>
             {catalogue.data?.pages
               .flatMap((p) => p.items)
-              .map((anime) => (
-                <AnimeCard key={anime.slug} anime={anime} fluid />
+              .map((anime, i) => (
+                <div key={anime.slug} style={{ "--i": i } as React.CSSProperties}>
+                  <AnimeCard anime={anime} fluid />
+                </div>
               ))}
           </div>
           {catalogue.hasNextPage ? (
@@ -229,21 +331,8 @@ function GridSkeleton() {
   return (
     <div className={GRID}>
       {Array.from({ length: 10 }).map((_, i) => (
-        <Skeleton key={i} className="aspect-[2/3] w-full rounded-card" />
+        <Skeleton key={i} className="skeleton-shine aspect-[2/3] w-full rounded-poster" />
       ))}
-    </div>
-  );
-}
-
-function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="-mx-1 mt-5 flex items-center gap-2 overflow-x-auto px-1 pb-1"
-    >
-      <span className="w-14 shrink-0 text-[14px] font-medium text-muted">{label}</span>
-      {children}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { cached } from "./cache";
+import { fetchJina } from "./jina";
 
 const execFileAsync = promisify(execFile);
 
@@ -14,7 +15,8 @@ export interface Logo {
 
 const HTML_LOGO_RE =
   /data-image-kind="title_logo"\s+data-image-url="(https:\/\/image\.tmdb\.org\/t\/p\/original\/[^"]+)"\s+data-image-width="(\d+)"\s+data-image-height="(\d+)"[^>]*data-language="([^"]+)"/g;
-const MD_LOGO_RE = /https:\/\/image\.tmdb\.org\/t\/p\/original\/([A-Za-z0-9_-]+\.(?:png|svg|jpg|webp))/g;
+const MD_LOGO_RE =
+  /https:\/\/image\.tmdb\.org\/t\/p\/original\/([A-Za-z0-9_-]+\.(?:png|svg|jpg|webp))/g;
 const SIZE_RE = /\[(\d+)x(\d+)\]\(https:\/\/image\.tmdb\.org\/t\/p\/original\//g;
 
 export function parseLogos(text: string, lang = ""): Logo[] {
@@ -23,7 +25,10 @@ export function parseLogos(text: string, lang = ""): Logo[] {
     out.set(m[1], { url: m[1], width: Number(m[2]), height: Number(m[3]), lang: m[4] });
   }
   // Format renvoyé par r.jina.ai : lien « Afficher l'original » + mention de taille.
-  const sizes = [...text.matchAll(SIZE_RE)].map((m) => ({ width: Number(m[1]), height: Number(m[2]) }));
+  const sizes = [...text.matchAll(SIZE_RE)].map((m) => ({
+    width: Number(m[1]),
+    height: Number(m[2]),
+  }));
   for (const m of text.matchAll(MD_LOGO_RE)) {
     const url = `https://image.tmdb.org/t/p/original/${m[1]}`;
     if (out.has(url)) continue;
@@ -47,50 +52,28 @@ function score(logo: Logo): number {
   return s;
 }
 
-/** File d'attente : on espace les requêtes pour ménager TMDB / le relais. */
-let queue = Promise.resolve();
-let nextAt = 0;
-function paced<T>(work: () => Promise<T>): Promise<T> {
-  const task = queue.then(async () => {
-    const wait = nextAt - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    nextAt = Date.now() + 500;
-    return work();
-  });
-  queue = task.then(
-    () => undefined,
-    () => undefined,
-  );
-  return task;
-}
-
 async function fetchLogos(tmdbId: number, type: "movie" | "tv", lang: string): Promise<Logo[]> {
   const source = `https://www.themoviedb.org/${type}/${tmdbId}/images/logos?language=${lang}`;
-  return paced(async () => {
-    // TMDB bloque l'empreinte TLS de fetch et rate-limit l'IP du serveur : on passe par le lecteur public r.jina.ai.
-    try {
-      const res = await fetch(`https://r.jina.ai/${source}`, {
-        headers: { Accept: "text/plain" },
-        signal: AbortSignal.timeout(20000),
-      });
-      if (res.ok) {
-        const found = parseLogos(await res.text(), lang);
-        if (found.length) return found;
-      }
-    } catch {
-      /* repli direct */
-    }
-    try {
-      const { stdout } = await execFileAsync(
-        "curl",
-        ["-sSL", "--max-time", "10", "-A", "Mozilla/5.0", source],
-        { maxBuffer: 3_000_000 },
-      );
-      return parseLogos(stdout, lang);
-    } catch {
-      return [];
-    }
+  // TMDB bloque l'empreinte TLS de fetch et rate-limit l'IP du serveur : on passe par le lecteur public r.jina.ai.
+  const throughJina = await fetchJina(source, {
+    format: "markdown",
+    timeoutMs: 20_000,
+    retries: 0,
   });
+  if (throughJina) {
+    const found = parseLogos(throughJina.text, lang);
+    if (found.length) return found;
+  }
+  try {
+    const { stdout } = await execFileAsync(
+      "curl",
+      ["-sSL", "--max-time", "10", "-A", "Mozilla/5.0", source],
+      { maxBuffer: 3_000_000 },
+    );
+    return parseLogos(stdout, lang);
+  } catch {
+    return [];
+  }
 }
 
 /**

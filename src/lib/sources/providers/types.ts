@@ -24,6 +24,8 @@ export interface ProviderDetails {
   description?: string;
   image?: string;
   banner?: string;
+  /** Identifiant TMDB de la fiche (quand le site source l'expose). */
+  tmdbId?: number;
   seasons: ProviderSeason[];
 }
 
@@ -50,11 +52,22 @@ export interface Provider {
   /** Catalogue et fiches seulement : aucun lecteur vidéo exploitable (pas interrogé pour les flux). */
   metadataOnly?: boolean;
   /** Pages du catalogue (1..maxPages) pour la synchronisation. */
-  catalogue?(page: number): Promise<{ items: ProviderItem[]; hasMore: boolean; /** Nombre total de pages, si le site l'annonce (barre de progression). */ totalPages?: number }>;
+  catalogue?(
+    page: number,
+  ): Promise<{
+    items: ProviderItem[];
+    hasMore: boolean;
+    /** Nombre total de pages, si le site l'annonce (barre de progression). */ totalPages?: number;
+  }>;
   search?(query: string): Promise<ProviderItem[]>;
   details?(externalId: string): Promise<ProviderDetails>;
   /** Nombre d'épisodes d'une saison. */
   episodeCount?(externalId: string, seasonBase: string): Promise<number>;
-  streams?(externalId: string, seasonBase: string, episode: number, lang: Lang): Promise<ProviderStream[]>;
+  streams?(
+    externalId: string,
+    seasonBase: string,
+    episode: number,
+    lang: Lang,
+  ): Promise<ProviderStream[]>;
   scanChapters?(externalId: string, seasonBase: string): Promise<ProviderScanChapter[]>;
 }

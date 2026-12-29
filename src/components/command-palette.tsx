@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Palette as PaletteIcon, Search, Settings, Tv } from "lucide-react";
+import { Film, Palette as PaletteIcon, Play, Search, Settings, Tv } from "lucide-react";
 import { fetchSearch } from "@/lib/anime/functions";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { resumeItems, resumeTarget } from "@/lib/anime/resume";
@@ -65,8 +65,9 @@ function PaletteDialog({ close }: { close: () => void }) {
           const last = resumable.find((r) => r.slug === a.slug);
           return {
             key: a.slug,
+            icon: Film,
             label: a.title,
-            hint: last ? `Reprendre ${last.caption}` : undefined,
+            hint: last ? `Reprendre ${last.caption}` : a.caption,
             run: go(() =>
               last
                 ? void navigate(resumeTarget(last))
@@ -81,6 +82,7 @@ function PaletteDialog({ close }: { close: () => void }) {
       : [
           ...resumable.slice(0, 4).map<Entry>((r) => ({
             key: `r-${r.key}`,
+            icon: Play,
             label: r.title,
             hint: `Reprendre ${r.caption}`,
             run: go(() => void navigate(resumeTarget(r))),
@@ -113,7 +115,7 @@ function PaletteDialog({ close }: { close: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex overscroll-contain items-start justify-center bg-black/55 px-4 pt-[15vh]"
+      className="fade-in fixed inset-0 z-[60] flex overscroll-contain items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[15vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -122,40 +124,47 @@ function PaletteDialog({ close }: { close: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Recherche rapide"
-        className="w-full max-w-[520px] surface overflow-hidden rounded-panel"
+        className="glass-strong zoom-in w-full max-w-[560px] overflow-hidden rounded-panel"
       >
-        <input
-          ref={input}
-          value={value}
-          onChange={(event) => {
-            setValue(event.target.value);
-            setCursor(0);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") close();
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              setCursor((c) => Math.min(entries.length - 1, c + 1));
-            }
-            if (event.key === "ArrowUp") {
-              event.preventDefault();
-              setCursor((c) => Math.max(0, c - 1));
-            }
-            if (event.key === "Enter") entries[cursor]?.run();
-          }}
-          placeholder="Rechercher un film, une série ou une action…"
-          aria-label="Rechercher un titre ou une action"
-          className="h-16 w-full border-b border-border bg-transparent px-6 text-[17px] outline-none placeholder:text-muted"
-        />
-        <ul className="max-h-[50vh] overflow-y-auto p-2">
+        <div className="flex h-16 items-center gap-3 border-b border-border px-5 sm:h-[68px] sm:px-6">
+          <Search className="size-5 shrink-0 text-accent" />
+          <input
+            ref={input}
+            value={value}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setCursor(0);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") close();
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setCursor((c) => Math.min(entries.length - 1, c + 1));
+              }
+              if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setCursor((c) => Math.max(0, c - 1));
+              }
+              if (event.key === "Enter") entries[cursor]?.run();
+            }}
+            placeholder="Rechercher un film, une série ou une action…"
+            aria-label="Rechercher un titre ou une action"
+            className="h-full w-full border-0 bg-transparent text-[17px] text-fg outline-none placeholder:text-muted"
+          />
+          <kbd className="hidden shrink-0 rounded-xs bg-fill px-1.5 py-1 font-mono text-[11px] text-muted sm:block">
+            Échap
+          </kbd>
+        </div>
+        <ul className="max-h-[min(52vh,420px)] overflow-y-auto p-2">
           {query.length > 1 && results.isFetching ? (
-            <li className="px-3 py-3 text-[14px] text-muted">Recherche sur les sources…</li>
+            <li className="px-4 py-3 text-[14px] text-muted">Recherche sur les sources…</li>
           ) : null}
           {query.length > 1 && !results.isFetching && !results.data?.length ? (
-            <li className="px-3 py-3 text-[14px] text-muted">Aucun résultat</li>
+            <li className="px-4 py-3 text-[14px] text-muted">Aucun résultat</li>
           ) : null}
           {entries.map((entry, i) => {
             const Icon = entry.icon;
+            const selected = i === cursor;
             return (
               <li key={entry.key}>
                 <button
@@ -163,18 +172,43 @@ function PaletteDialog({ close }: { close: () => void }) {
                   onMouseEnter={() => setCursor(i)}
                   onClick={entry.run}
                   className={cn(
-                    "flex min-h-11 w-full items-center gap-3 rounded-full px-4 text-left text-[15px]",
-                    i === cursor && "bg-fill",
+                    "flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-left text-[15px] transition-colors",
+                    selected ? "bg-fill text-fg" : "text-fg/85 hover:bg-fill-soft",
                   )}
                 >
-                  {Icon ? <Icon className="size-5 text-muted" /> : null}
+                  <span
+                    className={cn(
+                      "flex size-8 shrink-0 items-center justify-center rounded-full",
+                      selected ? "bg-accent text-accent-fg" : "bg-fill text-muted",
+                    )}
+                  >
+                    {Icon ? <Icon className="size-4" /> : <Film className="size-4" />}
+                  </span>
                   <span className="min-w-0 flex-1 truncate font-medium">{entry.label}</span>
-                  {entry.hint ? <span className="text-muted">{entry.hint}</span> : null}
+                  {entry.hint ? (
+                    <span className="max-w-[45%] truncate text-[13px] text-muted">
+                      {entry.hint}
+                    </span>
+                  ) : null}
                 </button>
               </li>
             );
           })}
         </ul>
+        <div className="hidden items-center gap-4 border-t border-border px-6 py-3 text-[12px] text-muted sm:flex">
+          <span className="flex items-center gap-1.5">
+            <kbd className="rounded-xs bg-fill px-1.5 py-0.5 font-mono">↑↓</kbd>
+            Naviguer
+          </span>
+          <span className="flex items-center gap-1.5">
+            <kbd className="rounded-xs bg-fill px-1.5 py-0.5 font-mono">Entrée</kbd>
+            Ouvrir
+          </span>
+          <span className="ml-auto flex items-center gap-1.5">
+            <kbd className="rounded-xs bg-fill px-1.5 py-0.5 font-mono">Ctrl K</kbd>
+            Fermer
+          </span>
+        </div>
       </div>
     </div>
   );

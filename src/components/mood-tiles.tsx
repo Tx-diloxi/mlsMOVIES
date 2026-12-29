@@ -1,36 +1,89 @@
+import {
+  Coffee,
+  Dumbbell,
+  Ghost,
+  Heart,
+  Laugh,
+  Sparkles,
+  Swords,
+  WandSparkles,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Ambiances : chaque tuile ouvre un genre du catalogue d'anime-sama. */
-export const MOODS = [
-  { genre: "Action", label: "Action", tone: "bg-[#d98a66]" },
-  { genre: "Fantasy", label: "Fantasy", tone: "bg-[#ad92cf]" },
-  { genre: "Slice of Life", label: "Détente", tone: "bg-[#84b896]" },
-  { genre: "Sport", label: "Sport", tone: "bg-[#82b5cc]" },
-  { genre: "Romance", label: "Romance", tone: "bg-[#d68e9b]" },
-  { genre: "Comédie", label: "Comédie", tone: "bg-[#d6bf72]" },
-  { genre: "Isekai", label: "Isekai", tone: "bg-[#8f8ecf]" },
-  { genre: "Horreur", label: "Frissons", tone: "bg-[#9b9ba0]" },
-] as const;
+export const MOODS: {
+  genre: string;
+  label: string;
+  icon: LucideIcon;
+}[] = [
+  {
+    genre: "Action",
+    label: "Action",
+    icon: Swords,
+  },
+  {
+    genre: "Fantasy",
+    label: "Fantasy",
+    icon: Sparkles,
+  },
+  {
+    genre: "Slice of Life",
+    label: "Détente",
+    icon: Coffee,
+  },
+  {
+    genre: "Sport",
+    label: "Sport",
+    icon: Dumbbell,
+  },
+  {
+    genre: "Romance",
+    label: "Romance",
+    icon: Heart,
+  },
+  {
+    genre: "Comédie",
+    label: "Comédie",
+    icon: Laugh,
+  },
+  {
+    genre: "Isekai",
+    label: "Isekai",
+    icon: WandSparkles,
+  },
+  {
+    genre: "Horreur",
+    label: "Frissons",
+    icon: Ghost,
+  },
+];
 
 export function MoodTiles({ active, onPick }: { active: string; onPick: (genre: string) => void }) {
   return (
     <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {MOODS.map((m, i) => (
-        <button
-          key={m.genre}
-          style={{ "--i": i } as React.CSSProperties}
-          type="button"
-          aria-pressed={active === m.genre}
-          onClick={() => onPick(active === m.genre ? "" : m.genre)}
-          className={cn(
-            "flex h-24 items-end rounded-card p-4 text-left text-[17px] font-medium text-on-media-fg/85 transition-[transform,box-shadow] duration-500 ease-[var(--ease-out)] active:scale-[0.95] active:duration-100",
-            m.tone,
-            active === m.genre && "ring-2 ring-fg ring-offset-2 ring-offset-bg",
-          )}
-        >
-          {m.label}
-        </button>
-      ))}
+      {MOODS.map((m, i) => {
+        const Icon = m.icon;
+        const selected = active === m.genre;
+        return (
+          <button
+            key={m.genre}
+            style={{ "--i": i } as React.CSSProperties}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onPick(selected ? "" : m.genre)}
+            className={cn(
+              "surface-soft group relative flex h-28 flex-col justify-between rounded-card p-4 text-left text-fg transition-[transform,background-color] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:bg-fill-hover active:scale-[0.97]",
+              selected && "bg-accent text-accent-fg hover:bg-accent-hover",
+            )}
+          >
+            <span className="relative flex size-10 items-center justify-center rounded-full bg-fill">
+              <Icon className="size-[18px]" strokeWidth={1.9} />
+            </span>
+            <span className="relative text-[16px] leading-tight font-medium">{m.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

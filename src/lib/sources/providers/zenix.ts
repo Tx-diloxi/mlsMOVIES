@@ -25,7 +25,15 @@ export function parseId(externalId: string): { type: "movie" | "tv-show"; slug: 
   return { type: m[1] as "movie" | "tv-show", slug: m[2] };
 }
 
-function item(site: string, type: string, slug: string, title: string, year: number | undefined, image: string | undefined, tmdbId?: number): ProviderItem | null {
+function item(
+  site: string,
+  type: string,
+  slug: string,
+  title: string,
+  year: number | undefined,
+  image: string | undefined,
+  tmdbId?: number,
+): ProviderItem | null {
   const t = type === "movie" ? "movie" : type === "tv" || type === "tv-show" ? "tv-show" : null;
   if (!t || !SLUG.test(slug) || !title) return null;
   return {
@@ -42,7 +50,8 @@ function item(site: string, type: string, slug: string, title: string, year: num
 /** Cartes d'une page de liste (/movies, /tv-shows). */
 export function parseList(html: string, site = FALLBACK): ProviderItem[] {
   const out = new Map<string, ProviderItem>();
-  const re = /<div class="zenix-card[^"]*"([\s\S]*?)>\s*<a href="https:\/\/zenix\.[a-z]+\/(movie|tv-show)\/([^"?]+)"[\s\S]*?<\/picture>/g;
+  const re =
+    /<div class="zenix-card[^"]*"([\s\S]*?)>\s*<a href="https:\/\/zenix\.[a-z]+\/(movie|tv-show)\/([^"?]+)"[\s\S]*?<\/picture>/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html))) {
     const [block, attrs, type, slug] = m;
@@ -64,7 +73,14 @@ export function parseSearch(json: string, site = FALLBACK): ProviderItem[] {
     for (const p of posts) {
       const m = /^https:\/\/zenix\.[a-z]+\/(movie|tv-show)\/([^/?#]+)$/.exec(p.url ?? "");
       if (!m) continue;
-      const i = item(site, m[1] === "movie" ? "movie" : "tv", m[2], decode(p.title ?? ""), Number(p.year) || undefined, p.image);
+      const i = item(
+        site,
+        m[1] === "movie" ? "movie" : "tv",
+        m[2],
+        decode(p.title ?? ""),
+        Number(p.year) || undefined,
+        p.image,
+      );
       if (i) out.push(i);
     }
     return out;
@@ -81,10 +97,13 @@ export interface ZenixDetails {
 }
 
 export function parseDetails(html: string): ZenixDetails {
-  const description = decode(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "") || undefined;
+  const description =
+    decode(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "") || undefined;
   const image = /<meta property="og:image" content="(https:[^"]+)"/.exec(html)?.[1];
   const seasons = new Map<number, number>();
-  for (const m of html.matchAll(/href="https:\/\/zenix\.[a-z]+\/episode\/[^"/]+\/(\d{1,3})-(\d{1,4})"/g)) {
+  for (const m of html.matchAll(
+    /href="https:\/\/zenix\.[a-z]+\/episode\/[^"/]+\/(\d{1,3})-(\d{1,4})"/g,
+  )) {
     const s = Number(m[1]);
     seasons.set(s, Math.max(seasons.get(s) ?? 0, Number(m[2])));
   }
@@ -116,7 +135,8 @@ export function parseActiveUrl(js: string): string {
   const raw = /ZENIX_ACTIVE_URL\s*=\s*["']([^"']+)["']/.exec(js)?.[1];
   try {
     const u = new URL(raw ?? "");
-    if (u.protocol === "https:" && u.hostname.startsWith("zenix.") && !u.username && !u.password) return u.origin;
+    if (u.protocol === "https:" && u.hostname.startsWith("zenix.") && !u.username && !u.password)
+      return u.origin;
   } catch {
     /* repli */
   }
@@ -145,7 +165,10 @@ export const zenix: Provider = {
 
   async catalogue(p) {
     const n = Math.max(1, Math.floor(p));
-    const [films, series] = await Promise.all([page(`/movies?page=${n}`), page(`/tv-shows?page=${n}`)]);
+    const [films, series] = await Promise.all([
+      page(`/movies?page=${n}`),
+      page(`/tv-shows?page=${n}`),
+    ]);
     const site = await baseUrl();
     const a = parseList(films.text, site);
     const b = parseList(series.text, site);
@@ -170,7 +193,12 @@ export const zenix: Provider = {
         ? [{ base: "film", label: "Film", kind: "video", langs: ["sub", "dub"] }]
         : [...d.seasons.keys()]
             .sort((x, y) => x - y)
-            .map((s) => ({ base: String(s), label: s === 0 ? "Spéciaux" : `Saison ${s}`, kind: "video" as const, langs: ["sub", "dub"] }));
+            .map((s) => ({
+              base: String(s),
+              label: s === 0 ? "Spéciaux" : `Saison ${s}`,
+              kind: "video" as const,
+              langs: ["sub", "dub"],
+            }));
     return { description: d.description, image: d.image, seasons };
   },
 

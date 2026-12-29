@@ -92,23 +92,31 @@ function LibraryPage() {
   if (!hydrated) return <div className="px-[var(--gutter)] py-8" />;
 
   return (
-    <div className="space-y-12 px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
-      <div className="flex items-end justify-between gap-4">
-        <h1 className="display-title">Suivi</h1>
+    <div className="space-y-14 px-[var(--gutter)] pt-6 pb-16 max-md:pt-2">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow mb-3">Ma collection</p>
+          <h1 className="display-title">Suivi</h1>
+          <p className="mt-4 text-[15px] text-muted md:text-[16px]">
+            Tes favoris, ta progression et ton historique restent sur cet appareil.
+          </p>
+        </div>
         {favoriteList.length + resume.length + history.length ? (
           <Button
-            variant={editing ? "subtle" : "soft"}
+            variant={editing ? "accent" : "subtle"}
             size="sm"
-            className={cn(editing && "bg-accent text-accent-fg hover:bg-accent-hover")}
             onClick={() => setEditing(!editing)}
           >
             {editing ? "OK" : "Modifier"}
           </Button>
         ) : null}
-      </div>
+      </header>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-[24px]">Favoris</h2>
+      <section className="flex flex-col gap-5">
+        <div>
+          <p className="eyebrow mb-2">À revoir</p>
+          <h2 className="section-title">Favoris</h2>
+        </div>
         {Object.keys(statusCounts).length ? (
           <div
             className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
@@ -153,7 +161,7 @@ function LibraryPage() {
                         useLibraryStore.getState().toggleFavorite(anime),
                       )
                     }
-                    className="absolute -top-2 -left-2 z-10 flex size-7 items-center justify-center rounded-full bg-danger text-white shadow-lg active:scale-90"
+                    className="absolute -top-3 -left-3 z-10 flex size-11 items-center justify-center rounded-full bg-danger text-white transition-transform active:scale-90"
                   >
                     <Minus className="size-4" strokeWidth={3} />
                   </button>
@@ -169,8 +177,11 @@ function LibraryPage() {
         {favoritesFold.toggle}
       </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-[24px]">Où tu en es</h2>
+      <section className="flex flex-col gap-5">
+        <div>
+          <p className="eyebrow mb-2">En cours</p>
+          <h2 className="section-title">Où tu en es</h2>
+        </div>
         {resume.length ? (
           <ul className="stagger grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {resumeFold.shown.map((item, i) => (
@@ -201,8 +212,11 @@ function LibraryPage() {
         {resumeFold.toggle}
       </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-[24px]">Historique</h2>
+      <section className="flex flex-col gap-5">
+        <div>
+          <p className="eyebrow mb-2">Derniers épisodes</p>
+          <h2 className="section-title">Historique</h2>
+        </div>
         {history.length ? (
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
             {historyFold.shown.map((p) => (
@@ -218,7 +232,7 @@ function LibraryPage() {
                   <Link
                     to="/watch"
                     search={{ id: p.episodeId, lang: p.lang }}
-                    className="card-soft flex min-h-14 min-w-0 items-center gap-4 px-5 py-2"
+                    className="card-soft flex min-h-16 min-w-0 items-center gap-4 px-5 py-3"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{p.animeTitle}</span>
@@ -239,7 +253,7 @@ function LibraryPage() {
       {undo ? (
         <div
           role="status"
-          className="surface materialize fixed inset-x-4 bottom-[calc(var(--dock-h)+16px)] z-50 mx-auto flex max-w-[480px] items-center justify-between gap-3 rounded-full py-2 pr-2 pl-5 md:bottom-6"
+          className="glass-strong materialize fixed inset-x-4 bottom-[calc(var(--dock-h)+16px)] z-50 mx-auto flex max-w-[480px] items-center justify-between gap-3 rounded-full py-2 pr-2 pl-5 md:bottom-6"
         >
           <span className="min-w-0 truncate text-[14px]">{undo.label}</span>
           <Button

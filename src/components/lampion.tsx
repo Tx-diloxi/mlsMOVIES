@@ -53,6 +53,12 @@ const RIG = `
     <g fill="none" stroke="#2b1a17" stroke-width="3.4" stroke-linecap="round"><path d="M70 91L88 85"/><path d="M130 91L112 85"/><path d="M91 120Q100 110 110 120"/></g>
     <path class="lp-tear" d="M66 108Q61 117 66 120Q71 117 66 108Z" fill="#8fd0ff"/>
   </g>
+  <g id="lp-face-search">
+    <use href="#lp-cheeks"/>
+    <g class="lp-scan"><g class="lp-eyes"><g fill="#2b1a17"><ellipse cx="80" cy="98" rx="7" ry="9"/><ellipse cx="120" cy="98" rx="7" ry="9"/></g>
+    <g fill="#fff"><circle cx="78" cy="94" r="2.6"/><circle cx="118" cy="94" r="2.6"/></g></g></g>
+    <path d="M93 114Q100 118 107 114" fill="none" stroke="#2b1a17" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
   <g id="lp-foot"><ellipse rx="17" ry="9.5" fill="#2b1a17"/><ellipse cx="-3" cy="-3" rx="9" ry="3.5" fill="#5a3a30" opacity=".8"/></g>
 
   <g id="pose-wave">
@@ -73,6 +79,20 @@ const RIG = `
     </g></g>
     <g fill="#ffd27a"><circle cx="38" cy="6" r="4"/><rect x="160" y="-6" width="8" height="8" rx="2" transform="rotate(20 164 -2)"/></g>
     <circle cx="190" cy="14" r="3" fill="#fdf3df"/><circle cx="16" cy="36" r="2.5" fill="#e8452c"/>
+  </g>
+  <g id="pose-search">
+    <ellipse cx="100" cy="176" rx="62" ry="8.5" fill="#000" opacity=".26"/>
+    <use href="#lp-foot" transform="translate(78 172) rotate(-4)"/><use href="#lp-foot" transform="translate(126 172) rotate(6)"/>
+    <g class="lp-breathe">
+      <path d="M40 118Q24 136 40 154" fill="none" stroke="#2b1a17" stroke-width="13" stroke-linecap="round"/>
+      <use href="#lp-body"/><use href="#lp-face-search"/>
+    </g>
+    <g class="lp-sweep">
+      <path d="M158 116Q182 108 186 86" fill="none" stroke="#2b1a17" stroke-width="13" stroke-linecap="round"/>
+      <path d="M186 84L196 64" stroke="#c45f16" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="204" cy="46" r="20" fill="#bfe6ff" fill-opacity=".3" stroke="#ffd27a" stroke-width="7"/>
+      <path d="M194 38Q200 32 208 34" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    </g>
   </g>
   <g id="pose-sad">
     <ellipse cx="100" cy="176" rx="60" ry="8" fill="#000" opacity=".26"/>
@@ -106,13 +126,14 @@ export const LampionDefs = memo(function LampionDefs() {
   );
 });
 
-export type LampionPose = "wave" | "cheer" | "rest" | "sad";
+export type LampionPose = "wave" | "cheer" | "rest" | "sad" | "search";
 
 const VIEWBOX: Record<LampionPose, string> = {
   wave: "-10 -30 230 230",
   cheer: "-10 -40 220 230",
   rest: "-10 20 230 170",
   sad: "-10 10 220 180",
+  search: "-10 0 250 190",
 };
 
 /** Poses où il a les yeux ouverts : ses yeux suivent le curseur, et un clic le rend content. */
@@ -179,21 +200,15 @@ export function Lampion({
   );
 }
 
-/** Logotype « mlsMOVIES » en typographie d'affiche, avec la lanterne. */
+/** Nom mlsMOVIES en Monoton : lettres de néon, comme la façade d'un cinéma. */
 export const Wordmark = memo(function Wordmark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 700 104" role="img" aria-label="mlsMOVIES" className={className}>
+    <svg viewBox="0 0 760 104" role="img" aria-label="mlsMOVIES" className={className}>
       <text
         x="0"
         y="84"
         fill="currentColor"
-        style={{
-          fontFamily: "var(--font-display, Anybody), sans-serif",
-          fontWeight: 800,
-          fontStyle: "italic",
-          fontSize: "94px",
-          letterSpacing: "-3px",
-        }}
+        style={{ fontFamily: "'Monoton', sans-serif", fontSize: "92px", fontWeight: 400 }}
       >
         mlsMOVIES
       </text>

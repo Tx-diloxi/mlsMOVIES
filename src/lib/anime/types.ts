@@ -14,6 +14,8 @@ export interface AnimeCard {
   logo?: string;
   year?: number;
   kind?: "movie" | "series" | "anime" | "scan";
+  /** Identifiant TMDB quand la source le fournit (fiche, casting, bandes-annonces). */
+  tmdbId?: number;
 }
 
 export interface Season extends SeasonInfo {

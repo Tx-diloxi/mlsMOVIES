@@ -94,7 +94,9 @@ function merge(items: TaggedItem[], limit = 160): CatalogItem[] {
   const noYear = [...groups.entries()].filter(([k]) => k.endsWith("|"));
   for (const [k, rows] of noYear) {
     const titleKey = k.slice(0, -1);
-    const matches = [...groups.entries()].filter(([ok]) => ok !== k && ok.startsWith(`${titleKey}|`));
+    const matches = [...groups.entries()].filter(
+      ([ok]) => ok !== k && ok.startsWith(`${titleKey}|`),
+    );
     if (matches.length === 1) {
       matches[0][1].push(...rows);
       groups.delete(k);
@@ -237,9 +239,17 @@ export async function searchAll(
     // titres qui contiennent réellement la requête (ou tous ses mots significatifs).
     const relevant = (title: string) => {
       const t = normTitle(title);
-      return t.includes(norm) || (tokens.length > 0 && tokens.every((word) => t.split(" ").includes(word)));
+      return (
+        t.includes(norm) ||
+        (tokens.length > 0 && tokens.every((word) => t.split(" ").includes(word)))
+      );
     };
-    const tagged = settled.flatMap((s) => tag(s.id, s.items.filter((i) => relevant(i.title))));
+    const tagged = settled.flatMap((s) =>
+      tag(
+        s.id,
+        s.items.filter((i) => relevant(i.title)),
+      ),
+    );
     return {
       items: merge(tagged),
       query: q,
@@ -251,6 +261,13 @@ export async function searchAll(
       })),
     };
   });
+}
+
+/** Identifiant TMDB déduit de l'identifiant propre à certaines sources (`m-123`, `movie/123`…). */
+export function inferTmdbId(e: string): number | undefined {
+  const m = /^[ms]-(\d{1,9})$/.exec(e) ?? /^(?:movie|tv)\/(\d{1,9})$/.exec(e);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isInteger(n) && n > 0 ? n : undefined;
 }
 
 export interface SeasonInfo {
@@ -304,10 +321,15 @@ export async function getTitle(id: string, hintTitle?: string): Promise<TitleInf
         episodes:
           s.kind === "scan" || !p.episodeCount
             ? 0
-            : (await ask(() => p.episodeCount!(ref.externalId, s.base), 10000)) ?? 0,
+            : ((await ask(() => p.episodeCount!(ref.externalId, s.base), 10000)) ?? 0),
       })),
     );
     const fromCache = cachedSiblings(hintTitle ?? "");
+    const tmdbId =
+      details.tmdbId ??
+      inferTmdbId(ref.externalId) ??
+      fromCache.find((x) => x.id === id && Number.isInteger(x.tmdbId))?.tmdbId ??
+      fromCache.find((x) => Number.isInteger(x.tmdbId))?.tmdbId;
     const primary: CatalogItem = fromCache.find((x) => x.id === id) ?? {
       id,
       provider: ref.provider,
@@ -319,6 +341,7 @@ export async function getTitle(id: string, hintTitle?: string): Promise<TitleInf
         : p.id === "anime-sama"
           ? "anime"
           : "series",
+      tmdbId,
       image: details.image ?? "",
       banner: details.banner ?? "",
       sources: [],
@@ -336,12 +359,15 @@ export async function getTitle(id: string, hintTitle?: string): Promise<TitleInf
     const siblings = [primary, ...extra].slice(0, 12);
     const sources: Ref[] = [];
     for (const s of siblings)
-      for (const r of s.sources.length ? s.sources : [{ provider: s.provider, externalId: s.externalId }])
+      for (const r of s.sources.length
+        ? s.sources
+        : [{ provider: s.provider, externalId: s.externalId }])
         if (!sources.some((x) => x.provider === r.provider && x.externalId === r.externalId))
           sources.push(r);
 
     return {
       ...primary,
+      tmdbId: primary.tmdbId ?? tmdbId,
       description: details.description ?? "",
       seasons,
       image: primary.image || details.image || "",
@@ -371,10 +397,9 @@ export async function getStreams(args: {
   const ref = decodeRef(args.id);
   if (!ref) return { streams: [], sources: [], cached: false };
   const title = await getTitle(args.id, args.title);
-  const refs: Ref[] =
-    title?.sources.length
-      ? title.sources
-      : [{ provider: ref.provider, externalId: ref.externalId }];
+  const refs: Ref[] = title?.sources.length
+    ? title.sources
+    : [{ provider: ref.provider, externalId: ref.externalId }];
   if (!refs.some((r) => r.provider === ref.provider && r.externalId === ref.externalId))
     refs.unshift(ref);
 
@@ -387,7 +412,10 @@ export async function getStreams(args: {
           const p = PROVIDER_BY_ID.get(r.provider);
           if (!playable(p) || !p?.streams) return [] as ProviderStream[];
           const base = adaptSeason(r.provider, args.season, title?.kind ?? "series");
-          const out = await ask(() => p.streams!(r.externalId, base, args.episode, args.lang), 15000);
+          const out = await ask(
+            () => p.streams!(r.externalId, base, args.episode, args.lang),
+            15000,
+          );
           return (out ?? []).filter((s) => isPublicHttp(s.url) && !isDeadLink(s.url));
         }),
       );
@@ -417,7 +445,14 @@ export async function getStreams(args: {
             const d = await ask(() => extractDirect(r.url, r.referer ?? ""), 8000);
             if (!d) return null;
             const host = new URL(d.url).hostname;
-            return { ...d, lang: r.lang, provider: r.provider, providerName: r.providerName, host, label: `${r.providerName} · ${host}` };
+            return {
+              ...d,
+              lang: r.lang,
+              provider: r.provider,
+              providerName: r.providerName,
+              host,
+              label: `${r.providerName} · ${host}`,
+            };
           }),
         );
         for (const d of extracted) {
@@ -434,8 +469,14 @@ export async function getStreams(args: {
 }
 
 /** Chapitres de scans d'un titre (Anime-Sama). */
-export async function getScanChapters(id: string, base: string): Promise<{
-  sources: { provider: string; chapters: { number: number; pages: number; pageUrlTemplate: string }[] }[];
+export async function getScanChapters(
+  id: string,
+  base: string,
+): Promise<{
+  sources: {
+    provider: string;
+    chapters: { number: number; pages: number; pageUrlTemplate: string }[];
+  }[];
 }> {
   const ref = decodeRef(id);
   if (!ref || !/^[a-z0-9_-]+$/i.test(base)) return { sources: [] };

@@ -1,47 +1,53 @@
 @import "tailwindcss";
 
 @theme {
-  /* Direction : séance tard le soir. Graphite neutre légèrement chaud, accent rose rare, la couleur vient des pochettes. */
-  --color-bg: #0b1f33;
-  --color-sidebar: #102a44;
-  --color-surface: #102a44;
-  --color-elevated: #153558;
-  --color-hover: #1d4571;
-  --color-fg: #f1ece1;
-  --color-muted: rgba(235, 235, 245, 0.72);
-  --color-subtle: rgba(235, 235, 245, 0.62);
-  --color-accent: #ffb43b;
-  --color-brand: #e8452c;
-  --color-accent-fg: #2b1a17;
-  --color-accent-hover: #ffc566;
-  --color-scan: rgba(255, 255, 255, 0.9);
-  --color-scan-fg: #0e0e0f;
+  /* Direction « Lume » : noir neutre, blanc, verre ; la couleur vient uniquement des affiches. */
+  --color-bg: #020203;
+  --color-sidebar: #08090b;
+  --color-surface: #0e0f12;
+  --color-elevated: #17181c;
+  --color-hover: #23252b;
+  --color-fg: #ffffff;
+  --color-muted: rgba(235, 235, 245, 0.66);
+  --color-subtle: rgba(235, 235, 245, 0.46);
+  --color-accent: #f4f4f6;
+  --color-brand: #b02a37;
+  --color-accent-fg: #0a0a0c;
+  --color-accent-hover: #ffffff;
+  --color-scan: rgba(255, 255, 255, 0.94);
+  --color-scan-fg: #0b0c10;
   /* Posé sur une image ou une couleur vive : identique dans les deux thèmes. */
-  --color-on-media: #f3f2f0;
-  --color-on-media-fg: #0e0e0f;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-fill: rgba(255, 255, 255, 0.1);
-  --color-fill-hover: rgba(255, 255, 255, 0.16);
-  --color-fill-soft: rgba(255, 255, 255, 0.05);
+  --color-on-media: #ffffff;
+  --color-on-media-fg: #0b0c10;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-fill: rgba(255, 255, 255, 0.075);
+  --color-fill-hover: rgba(255, 255, 255, 0.13);
+  --color-fill-soft: rgba(255, 255, 255, 0.04);
   --color-seg-on: rgba(255, 255, 255, 0.16);
   --color-seg-on-fg: var(--color-fg);
-  --color-danger: #ff6b6b;
-  --color-success: #5bdc96;
+  --color-danger: #ff7a7a;
+  --color-success: #63d7a0;
+  --color-warning: #f2b14c;
   --font-sans:
     "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
     system-ui, sans-serif;
   --font-display:
-    "Anybody", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    -apple-system, "SF Pro Display", "Inter", "Anybody", BlinkMacSystemFont, "SF Pro Display",
     "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   /* Échelle unique de rayons : vignette 12 → carte 24 → panneau 32. */
   --radius-xs: 8px;
   --radius-sm: 12px;
+  --radius-poster: 12px;
   --radius-card: 24px;
   --radius-panel: 32px;
 }
 
 :root {
-  --shadow-border: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-border: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-card: none;
+  --shadow-poster: none;
+  --ambient-1: rgba(255, 255, 255, 0.035);
+  --ambient-2: rgba(255, 255, 255, 0.02);
   --motion-quick: 150ms;
   --motion-fast: 300ms;
   /* Une seule famille de courbes : arrivée douce, aucun rebond. */
@@ -61,30 +67,37 @@
   --rail-gap: round(down, clamp(12px, 1.2vw, 20px), 4px);
 }
 
-/* Mode clair : choisi dans les réglages, ou suivi depuis l'appareil (voir theme-sync.tsx). */
+/* Mode clair : ivoire chaud et bordeaux profond. Choisi dans les réglages, ou suivi de l'appareil. */
 :root[data-theme="light"] {
-  --color-bg: #fbf3e2;
-  --color-sidebar: #fffaf0;
-  --color-surface: #fffaf0;
-  --color-elevated: #f1e5cc;
-  --color-hover: #e8d9b8;
-  --color-fg: #1b1a2e;
-  --color-muted: rgba(27, 26, 46, 0.7);
-  --color-subtle: rgba(27, 26, 46, 0.62);
-  --color-accent: #c4311b;
-  --color-accent-fg: #fffaf0;
-  --color-accent-hover: #a82915;
-  --color-scan: #1b1a2e;
-  --color-scan-fg: #fffaf0;
-  --color-border: rgba(27, 26, 46, 0.12);
-  --color-fill: rgba(27, 26, 46, 0.07);
-  --color-fill-hover: rgba(27, 26, 46, 0.12);
-  --color-fill-soft: rgba(27, 26, 46, 0.04);
-  --color-seg-on: #fffaf0;
-  --color-seg-on-fg: #1b1a2e;
-  --color-danger: #d92d2d;
-  --color-success: #1a8f3c;
-  --shadow-border: inset 0 0 0 1px rgba(27, 26, 46, 0.1);
+  --color-bg: #f2f2f4;
+  --color-sidebar: #fafafb;
+  --color-surface: #fafafb;
+  --color-elevated: #ebebee;
+  --color-hover: #dedee3;
+  --color-fg: #111114;
+  --color-muted: rgba(17, 17, 20, 0.68);
+  --color-subtle: rgba(17, 17, 20, 0.52);
+  --color-accent: #111114;
+  --color-brand: #8e1f33;
+  --color-accent-fg: #ffffff;
+  --color-accent-hover: #000000;
+  --color-scan: #221a16;
+  --color-scan-fg: #fbf8f1;
+  --color-border: rgba(17, 17, 20, 0.12);
+  --color-fill: rgba(17, 17, 20, 0.06);
+  --color-fill-hover: rgba(17, 17, 20, 0.11);
+  --color-fill-soft: rgba(17, 17, 20, 0.035);
+  --color-seg-on: #fffdf8;
+  --color-seg-on-fg: #221a16;
+  --color-danger: #c22d2d;
+  --color-success: #1d8a54;
+  --color-warning: #b26a00;
+  --shadow-border: inset 0 0 0 1px rgba(17, 17, 20, 0.11);
+  --shadow-card: none;
+  --shadow-poster: none;
+  --ambient-1: rgba(0, 0, 0, 0.03);
+  --ambient-2: rgba(0, 0, 0, 0.02);
+  color-scheme: light;
 }
 :root[data-theme="light"] .surface,
 :root[data-theme="light"] .surface-soft {
@@ -102,6 +115,7 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   color-scheme: dark;
+  background: var(--color-bg);
 }
 
 body {
@@ -109,7 +123,11 @@ body {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   min-height: 100dvh;
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(1100px 620px at 85% -8%, var(--ambient-1), transparent 64%),
+    radial-gradient(900px 560px at -12% 18%, var(--ambient-2), transparent 58%);
+  background-repeat: no-repeat;
   color: var(--color-fg);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -129,8 +147,7 @@ h3 {
 h1 {
   line-height: 1.05;
   letter-spacing: -0.005em;
-  font-weight: 650;
-  font-stretch: 78%;
+  font-weight: 600;
 }
 
 h2,
@@ -156,7 +173,6 @@ p {
 }
 
 /* ─────────── Surfaces ─────────── */
-/* Surfaces posées : paliers de gris et filet, sans flou. */
 
 .surface {
   background: var(--color-elevated);
@@ -168,11 +184,89 @@ p {
   box-shadow: var(--shadow-border);
 }
 
+/* Verre dépoli : en-têtes, docks, panneaux flottants. */
+.glass {
+  background: var(--color-surface);
+  background: color-mix(in oklab, var(--color-surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: var(--shadow-border);
+}
+
+.glass-strong {
+  background: var(--color-elevated);
+  background: color-mix(in oklab, var(--color-elevated) 88%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+  box-shadow: var(--shadow-border);
+}
+
+:root[data-theme="light"] .glass-strong {
+  box-shadow: var(--shadow-border);
+}
+
+/* Contexte posé sur une image : force les jetons clairs dans les deux thèmes. */
+.media-context {
+  --color-bg: #08090c;
+  --color-fg: #ffffff;
+  --color-muted: rgba(235, 235, 245, 0.74);
+  --color-subtle: rgba(235, 235, 245, 0.54);
+  --color-accent: #f4f4f6;
+  --color-accent-fg: #0a0a0c;
+  --color-accent-hover: #ffffff;
+  --color-border: rgba(255, 255, 255, 0.16);
+  --color-fill: rgba(255, 255, 255, 0.12);
+  --color-fill-hover: rgba(255, 255, 255, 0.2);
+  --color-fill-soft: rgba(255, 255, 255, 0.06);
+  --color-elevated: rgba(18, 19, 24, 0.78);
+  --color-surface: rgba(12, 13, 17, 0.78);
+  --color-seg-on: rgba(255, 255, 255, 0.94);
+  --color-seg-on-fg: #131318;
+  --shadow-border: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  color: var(--color-fg);
+}
+
 /* Posé sur une image (affiche, lecteur) : sombre et lisible dans les deux thèmes. */
 .scrim {
-  background: rgba(14, 14, 15, 0.72);
+  background: rgba(10, 11, 14, 0.62);
   color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* ─────────── Typographie éditoriale ─────────── */
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-subtle);
+}
+
+/* Grand chiffre de classement (Top 10) : contour fin, sans remplissage. */
+.rank-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.78;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--color-fg) 30%, transparent);
+  paint-order: stroke fill;
+  user-select: none;
+}
+
+:root:not([data-title-font="anybody"]) .rank-number {
+  font-stretch: normal;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* ─────────── Composants communs ─────────── */
@@ -180,25 +274,33 @@ p {
 /* Coins continus (squircle) quand le navigateur sait les dessiner, comme sur iOS. */
 @supports (corner-shape: squircle) {
   .rounded-card,
-  .rounded-panel {
+  .rounded-panel,
+  .rounded-poster {
     corner-shape: squircle;
   }
 }
 
 @layer components {
-  /* Carte pleine : réglages, bandeaux d'accueil. */
+  /* Carte pleine : réglages, bandeaux d'accueil, panneaux. */
   .card {
     background: var(--color-surface);
+    background: linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--color-elevated) 88%, transparent),
+      var(--color-surface)
+    );
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-border);
+    box-shadow: var(--shadow-border), var(--shadow-card);
   }
 
-  /* Ligne ou carte discrète sur le fond : épisodes, séries, planning. */
+  /* Ligne ou carte discrète sur le fond : épisodes, séries, fiches techniques. */
   .card-soft {
     background: var(--color-fill-soft);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-border);
-    transition: background-color var(--motion-quick) var(--ease-out);
+    transition:
+      background-color var(--motion-quick) var(--ease-out),
+      box-shadow var(--motion-quick) var(--ease-out);
   }
   .card-soft:hover {
     background: var(--color-fill);
@@ -218,6 +320,7 @@ p {
     font-weight: 500;
     background: var(--color-fill);
     color: var(--color-fg);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-fg) 8%, transparent);
     transition:
       background-color var(--motion-quick) var(--ease-out),
       color var(--motion-quick) var(--ease-out),
@@ -232,11 +335,13 @@ p {
   .chip.on {
     background: var(--color-fg);
     color: var(--color-bg);
+    box-shadow: none;
   }
   /* États d'une puce de liste : en cours, déjà vu, chapitre en cours. */
   .chip[data-tone="current"] {
     background: var(--color-accent);
     color: var(--color-accent-fg);
+    box-shadow: none;
   }
   .chip[data-tone="current"]:hover {
     background: var(--color-accent-hover);
@@ -286,7 +391,9 @@ p {
 /* ─────────── Logo ─────────── */
 
 .wordmark {
-  font-family: var(--font-display);
+  /* Pendant l'ouverture immersive, le nom de l'en-tête apparaît une fois le grand traversé. */
+  opacity: var(--brand-reveal, 1);
+  font-family: "Monoton", sans-serif;
   font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -299,11 +406,13 @@ p {
 /* ─────────── Affiches ─────────── */
 
 .poster {
-  transition: transform var(--motion-fast) var(--ease-smooth-out);
+  transition:
+    transform 420ms var(--ease-smooth-out),
+    box-shadow 420ms var(--ease-smooth-out);
 }
 
 .poster-card:hover .poster {
-  transform: translateY(-2px);
+  transform: translateY(-5px) scale(1.012);
 }
 
 /* Retour immédiat au toucher : la pression se voit dès le pointer-down. */
@@ -354,14 +463,60 @@ p {
   animation: materialize 280ms var(--ease-smooth-out) backwards;
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.fade-in {
+  animation: fade-in 220ms ease-out backwards;
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+}
+
+.zoom-in {
+  animation: zoom-in 300ms var(--ease-smooth-out) backwards;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shine {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in oklab, var(--color-fg) 6%, transparent) 45%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chip:active {
     transform: none;
   }
   .page-in,
   .stagger > *,
-  .materialize {
+  .materialize,
+  .fade-in,
+  .zoom-in {
     animation: none !important;
+  }
+  .skeleton-shine {
+    animation: none;
   }
   .poster,
   .poster-card:hover .poster,
@@ -385,7 +540,9 @@ p {
   }
   .surface,
   .surface-soft,
-  .scrim {
+  .scrim,
+  .glass,
+  .glass-strong {
     background: #151516;
     color: #f5f5f7;
     box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
@@ -461,14 +618,14 @@ body {
   }
   &::view-transition-new(page) {
     animation: push-in 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
-    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25);
+    box-shadow: none;
   }
 }
 :root:active-view-transition-type(pop) {
   &::view-transition-old(page) {
     animation: pop-out 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
     z-index: 2;
-    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25);
+    box-shadow: none;
   }
   &::view-transition-new(page) {
     animation: pop-in 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
@@ -501,11 +658,10 @@ body {
 /* Titre de page : très grand, condensé, posé comme une affiche. */
 .display-title {
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 10vw, 8rem);
-  font-weight: 650;
-  font-stretch: 78%;
-  line-height: 0.88;
-  letter-spacing: -0.005em;
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -515,19 +671,52 @@ body {
     to bottom,
     rgba(0, 0, 0, 0.55) 0%,
     rgba(0, 0, 0, 0) 22%,
-    rgba(0, 0, 0, 0.35) 55%,
-    rgba(0, 0, 0, 0.55) 76%,
+    rgba(0, 0, 0, 0.38) 55%,
+    rgba(0, 0, 0, 0.62) 76%,
     var(--color-bg) 100%
   );
+}
+
+/* Voile de héros : assombrit la gauche pour le texte, fond vers le bas de page. */
+.hero-scrim {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(5, 6, 9, 0.86) 0%,
+      rgba(5, 6, 9, 0.56) 34%,
+      rgba(5, 6, 9, 0.14) 64%,
+      rgba(5, 6, 9, 0.28) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(5, 6, 9, 0.62) 0%,
+      rgba(5, 6, 9, 0.05) 24%,
+      rgba(5, 6, 9, 0.28) 58%,
+      rgba(5, 6, 9, 0.72) 82%,
+      var(--color-bg) 100%
+    );
+}
+
+@media (max-width: 767px) {
+  .hero-scrim {
+    background-image: linear-gradient(
+      to bottom,
+      rgba(5, 6, 9, 0.58) 0%,
+      rgba(5, 6, 9, 0.08) 26%,
+      rgba(5, 6, 9, 0.62) 64%,
+      var(--color-bg) 100%
+    );
+  }
 }
 
 /* Titre de section : condensé, serré, comme les titres de page en plus petit. */
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.4vw, 2.5rem);
-  font-weight: 600;
-  font-stretch: 78%;
-  line-height: 0.95;
+  font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+  font-weight: 650;
+  font-stretch: 100%;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -659,6 +848,40 @@ body {
   }
 }
 
+/* Lampion cherche : la loupe balaie, le regard suit la loupe. */
+.lp-sweep {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: lp-sweep 2.4s ease-in-out infinite;
+}
+.lp-scan {
+  animation: lp-scan 2.4s ease-in-out infinite;
+}
+@keyframes lp-sweep {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes lp-scan {
+  0%,
+  100% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(5px) translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-sweep,
+  .lp-scan {
+    animation: none;
+  }
+}
+
 /* ─────────── Police des titres personnalisable (réglages → Apparence) ─────────── */
 :root[data-title-font="inter"] {
   --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
@@ -696,4 +919,215 @@ body {
 .card-title {
   font-family: var(--font-display);
   font-weight: 600;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Logos de chaînes en gris : toutes les chaînes ont le même ton, la couleur ne distrait plus. */
+.channel-logo {
+  filter: grayscale(1) contrast(0.92) brightness(1.08);
+  opacity: 0.82;
+  transition:
+    opacity var(--motion-quick) var(--ease-out),
+    filter var(--motion-quick) var(--ease-out);
+}
+:root[data-theme="light"] .channel-logo {
+  filter: grayscale(1) contrast(1.05) brightness(0.92);
+}
+a:hover .channel-logo,
+button:hover .channel-logo,
+a:focus-visible .channel-logo {
+  opacity: 1;
+}
+
+/* ─────────── Accueil immersif : couloir d'affiches, une, pellicule ─────────── */
+
+.im-scene {
+  position: relative;
+}
+.im-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-bg);
+}
+.im-layer {
+  position: absolute;
+  will-change: transform, opacity;
+}
+.im-view {
+  inset: 0;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+.im-world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.im-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+.im-poster {
+  display: block;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--color-fg);
+}
+.im-poster img {
+  display: block;
+  width: var(--im-poster-w, 200px);
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--color-elevated);
+  transition: transform 220ms var(--ease-out);
+}
+.im-poster:hover img,
+.im-poster:focus-visible img {
+  transform: translateY(-8px) scale(1.04);
+}
+.im-poster:focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 6px;
+}
+.im-poster-name {
+  display: block;
+  width: var(--im-poster-w, 200px);
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity var(--motion-quick) var(--ease-out);
+}
+.im-poster:hover .im-poster-name,
+.im-poster:focus-visible .im-poster-name {
+  opacity: 1;
+}
+.im-word {
+  margin: 0;
+  font-family: "Monoton", sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+}
+.im-screen {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.im-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.im-une {
+  inset: 0;
+  z-index: 20;
+  opacity: 0;
+}
+
+/* Pellicule */
+.im-film-head {
+  left: var(--gutter);
+  top: clamp(84px, 13vh, 128px);
+  z-index: 6;
+}
+.im-film-back {
+  left: 0;
+  bottom: 4vh;
+  z-index: 1;
+  display: flex;
+  gap: 14px;
+  opacity: 0.07;
+}
+.im-film-back img {
+  width: clamp(60px, 6vw, 100px);
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.im-strip {
+  left: 0;
+  top: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  background: #070707;
+}
+.im-strip::before,
+.im-strip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255, 255, 255, 0.28) 10px 22px, transparent 22px 32px);
+}
+.im-strip::before {
+  top: 10px;
+}
+.im-strip::after {
+  bottom: 10px;
+}
+.im-frame {
+  flex: 0 0 auto;
+  display: block;
+  width: var(--im-frame-w, 220px);
+  margin-right: var(--im-frame-gap, 22px);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  will-change: transform, opacity;
+}
+.im-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.im-frame:focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 4px;
+}
+.im-caption {
+  left: var(--gutter);
+  right: var(--gutter);
+  z-index: 6;
+  text-align: center;
+}
+.im-caption a {
+  display: inline-block;
+  min-height: 44px;
+  text-decoration: none;
+  color: var(--color-fg);
+}
+:root[data-theme="light"] .im-word {
+  color: #111114;
+}
+:root[data-theme="light"] .im-strip {
+  background: #e8e8ec;
+}
+:root[data-theme="light"] .im-strip::before,
+:root[data-theme="light"] .im-strip::after {
+  background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(0, 0, 0, 0.25) 10px 22px, transparent 22px 32px);
 }
