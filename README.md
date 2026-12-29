@@ -6,12 +6,13 @@ Aucune base de données, aucun compte, aucun service externe obligatoire : le se
 
 ## Sources
 
-Les 19 adaptateurs portés depuis `Xstream/src/providers/` (un fichier par site, interface `Provider` dans `src/lib/sources/providers/types.ts`) :
+Les 20 adaptateurs (19 portés depuis `Xstream/src/providers/` + Fluxora ; interface `Provider` dans `src/lib/sources/providers/types.ts`) :
 
-Anime-Sama, Mewdew, Miaw, Bodlav, Movix, Watchill (désactivé), Stream-Flix, Zenix, CpasMieux, Metaflix, Webflix, Kalkov, Mivdor, Ivdid, Pikrov, Modmiv, Zagziv, Fexini, Lilystream.
+Anime-Sama, Mewdew, Miaw, Bodlav, Movix, Watchill (désactivé), Stream-Flix, Zenix, CpasMieux, Metaflix, Webflix, Kalkov, Mivdor, Ivdid, Pikrov, Modmiv, Zagziv, Fexini, Lilystream, Fluxora.
 
 - **Rapprochement** : `normTitle` (titre normalisé + année, avec repli sur les titres sans année) regroupe un même film/série/anime en une seule fiche portant toutes ses sources (`src/lib/sources/aggregate.ts`).
 - **Flux** : `GET /titles/:id/streams` équivalent local = `getStreams()` interroge toutes les sources du titre en parallèle, décompacte les iframes d'hébergeurs quand aucun lien direct n'est trouvé, puis classe MP4/HLS avant iframe. Le lecteur propose toutes les sources et bascule automatiquement en cas d'échec.
+- **Fluxora** : catalogue public (`/api/releases`), disponibilité (`/api/embed-player/availability`) et lecteur iframe officiel `/embed/zenix?tmdb=…&type=…&lang=…` sans jeton `pk` ; les flux étant signés par session (~15 min), aucun MP4/HLS ni téléchargement direct.
 - **TV en direct** : 3 playlists M3U publiques (iptv-org France, iptv-org Français, Free-TV France), parsées par `src/lib/sources/tv.ts` (les chaînes exigeant un `Referer` sont écartées).
 - **Scans** : chapitres Anime-Sama et lecteur de planches repris de mlsANIME.
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { decodeRef, encodeRef } from "./aggregate";
 import { extractFromHtml, unpack } from "./extract";
+import { embedUrl, fluxora, parseCatalogue, shouldEmbed, toItem } from "./providers/fluxora";
 import { parseLogos } from "./logos";
 import { normTitle } from "./normalize";
 import { makeEpisodeId, parseEpisodeId, seasonLabel } from "@/lib/anime/format";
@@ -80,4 +81,43 @@ test("extractFromHtml lit un flux direct et décompacte p.a.c.k.e.r.", () => {
   assert.equal(extractFromHtml(`<img src="https://cdn.example.com/poster.jpg">`), null);
   const packed = `eval(function(p,a,c,k,e,d){return p}('var u="https://cdn.example.com/live/stream.m3u8";',1,1,'x'.split('|'),0,{}))`;
   assert.ok(unpack(packed)?.includes("stream.m3u8"));
+});
+
+test("Fluxora : catalogue public et iframe sans jeton pk", () => {
+  const cat = parseCatalogue(
+    JSON.stringify({
+      pages: 12,
+      items: [
+        { tmdb: 224377, type: "tv", title: "Harry Potter", year: 2026, poster: "/4NqpRFYM63YrBhWhdQC1rIM3836.jpg" },
+        { tmdb: 550, type: "movie", title: "Fight Club", year: 1999 },
+        { title: "Sans TMDB", year: 2026 },
+      ],
+    }),
+  );
+  assert.equal(cat.totalPages, 12);
+  assert.equal(cat.items.length, 2);
+  assert.deepEqual(cat.items[0], {
+    externalId: "tv/224377",
+    title: "Harry Potter",
+    kind: "series",
+    year: 2026,
+    tmdbId: 224377,
+    image: "https://image.tmdb.org/t/p/w342/4NqpRFYM63YrBhWhdQC1rIM3836.jpg",
+  });
+  assert.equal(toItem({ tmdb: 550, type: "movie", title: "Fight Club" })?.kind, "movie");
+  assert.deepEqual(parseCatalogue("pas du json"), { items: [], totalPages: 1 });
+  assert.equal(
+    embedUrl("tv/224377", "1", 1, "dub"),
+    "https://fluxora.sbs/embed/zenix?tmdb=224377&type=tv&lang=vf&season=1&episode=1",
+  );
+  assert.equal(
+    embedUrl("movie/550", "film", 1, "sub"),
+    "https://fluxora.sbs/embed/zenix?tmdb=550&type=movie&lang=vo",
+  );
+  assert.equal(embedUrl("tv/224377", "0", 1, "dub"), null);
+  assert.equal(shouldEmbed(JSON.stringify({ available: true, should_embed: true })), true);
+  assert.equal(shouldEmbed(JSON.stringify({ available: null, pending: true })), true);
+  assert.equal(shouldEmbed(JSON.stringify({ available: false })), false);
+  assert.equal(shouldEmbed(""), true);
+  assert.equal(fluxora.enabled, true);
 });

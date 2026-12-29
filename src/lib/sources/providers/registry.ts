@@ -12,6 +12,7 @@ import { webflix } from "./webflix";
 import { watchill } from "./watchill";
 import { zenix } from "./zenix";
 import { lilystream } from "./lilystream";
+import { fluxora } from "./fluxora";
 import type { Provider } from "./types";
 
 /** Les sites du README. Un site sans lecteur exploitable porte `metadataOnly` ; un site bloqué est `enabled: false`. */
@@ -35,6 +36,7 @@ export const providers: Provider[] = [
   zagziv,
   fexini,
   lilystream,
+  fluxora,
 ];
 
 export const getProvider = (id: string) => providers.find((p) => p.id === id);

@@ -41,6 +41,7 @@ const PRIORITY = [
   "cpasmieux",
   "streamflix",
   "zenix",
+  "fluxora",
   "webflix",
 ];
 
